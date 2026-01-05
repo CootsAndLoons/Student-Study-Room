@@ -7,13 +7,12 @@ import (
 )
 
 func main() {
-
-	http.HandleFunc("GET /", controllers.ShowLandingHandler)
-	http.HandleFunc("GET /authenticate", controllers.ShowAuthHandler)
-
-	fmt.Println("Routes registered:")
-	fmt.Println("  GET /")
-	fmt.Println("  GET /authenticate")
+	handlerFactory, err := controllers.NewHandlerFactory()
+	if err != nil {
+		fmt.Println(err)
+	}
+	http.HandleFunc("GET /", handlerFactory.ShowLandingHandler)
+	http.HandleFunc("GET /authenticate", handlerFactory.ShowAuthHandler)
 
 	fmt.Println("Server starting on http://localhost:8080")
 	http.ListenAndServe(":8080", nil)
