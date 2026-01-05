@@ -1,19 +1,21 @@
 package main
 
 import (
-	"fmt"
 	"net/http"
 	"studentStudyRoom/controllers"
+	"studentStudyRoom/logger"
 )
 
 func main() {
-	handlerFactory, err := controllers.NewHandlerFactory()
+	logger := logger.New()
+
+	handlerFactory, err := controllers.NewHandlerFactory(logger)
 	if err != nil {
-		fmt.Println(err)
+		logger.Error("Problem initializing the factory", err)
 	}
 	http.HandleFunc("GET /", handlerFactory.ShowLandingHandler)
 	http.HandleFunc("GET /authenticate", handlerFactory.ShowAuthHandler)
 
-	fmt.Println("Server starting on http://localhost:8080")
+	logger.Info("Server starting on http://localhost:8080")
 	http.ListenAndServe(":8080", nil)
 }
