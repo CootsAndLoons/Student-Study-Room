@@ -1,0 +1,29 @@
+/* Reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Center everything on the page */
+body {
+  background-color: #e7d1b5;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Custom signup button */
+.btn-custom {
+  background-color: #28575f !important;
+  color: #c8e5eb !important;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
+  border-radius: 0.375rem;
+}
+
+.btn-custom:hover {
+  background-color: #54aab9 !important;
+}
