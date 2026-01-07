@@ -1,0 +1,26 @@
+{{define "signup"}}
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <link rel="stylesheet" href="/css/style.css">
+  </head>
+  <body>
+    <form method="post" action="/signup" class="auth-form">
+      <label for="email">Enter your email: </label>
+      <input type="email" id="email" name="email" required />
+      <label for="password">Enter your password: </label>
+      <input type="password" name="password" id="password" required />
+      <label for="canvasAPIKey">Enter your Canvas API key: </label>
+      <input type="password" id="canvasAPIKey" name="canvas_api_key" required />
+      <input type="submit" value="Submit" />
+    </form>
+    <div>
+      <p>Already have an account? <a href="/login">Log in</a></p>
+    </div>
+  </body>
+</html>
+{{end}}
