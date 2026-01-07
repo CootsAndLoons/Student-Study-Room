@@ -1,0 +1,46 @@
+package controllers
+
+import (
+	"net/http"
+	"os"
+	"studentStudyRoom/logger"
+	"text/template"
+
+	"github.com/gorilla/sessions"
+	"github.com/jmoiron/sqlx"
+	"github.com/joho/godotenv"
+)
+
+type HandlerFactory struct {
+	Templates *template.Template
+	Logger    *logger.CustomLogger
+	DB        *sqlx.DB
+	Store     *sessions.CookieStore
+}
+
+func NewHandlerFactory(logger *logger.CustomLogger, db *sqlx.DB) (*HandlerFactory, error) {
+	templates, err := template.ParseGlob("static/views/*.html")
+	if err != nil {
+		return nil, err
+	}
+
+	err = godotenv.Load()
+	if err != nil {
+		logger.Error("Warning: .env file not found")
+	}
+	return &HandlerFactory{
+		Templates: templates,
+		Logger:    logger,
+		DB:        db,
+		Store:     sessions.NewCookieStore([]byte(os.Getenv("SESSION_KEY"))),
+	}, nil
+}
+
+func (hf *HandlerFactory) Render(w http.ResponseWriter, templateName string, data interface{}) error {
+	err := hf.Templates.ExecuteTemplate(w, templateName, data)
+	if err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		hf.Logger.Error("Problem parsing the templates", err)
+	}
+	return nil
+}
