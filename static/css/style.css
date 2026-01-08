@@ -16,6 +16,8 @@ body {
   font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
   background: var(--page);
   color: var(--ink);
+  height: 100vh;
+  overflow: hidden;
 }
 
 /* Legacy styles support */
@@ -34,11 +36,14 @@ body {
 
 /* Outer thick frame like your sketch */
 .frame {
-  max-width: 1200px;
-  margin: 24px auto;
+  width: 100%;
+  height: 100%;
+  margin: 0;
   padding: 14px;
   border: 6px solid var(--ink);
   background: var(--paper);
+  display: flex;
+  flex-direction: column;
 }
 
 /* Top bar */
@@ -51,6 +56,7 @@ body {
   padding: 12px;
   border: 3px solid var(--ink);
   background: var(--paper);
+  flex-shrink: 0;
 }
 
 .topbar-left {
@@ -184,9 +190,13 @@ body {
   border: 3px solid var(--ink);
   background: var(--bgzone);
   position: relative;
-  min-height: 760px;
+  /* Use flex-grow to fill remaining height instead of fixed min-height */
+  flex-grow: 1;
+  min-height: 0; 
   border-radius: 4px;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 /* “background effect” layer */
@@ -204,7 +214,9 @@ body {
 /* Scrollable layer (matches “scrollable ↓” note) */
 .scroll-area {
   position: relative;
-  height: 760px;
+  /* Fill the main container */
+  height: 100%;
+  width: 100%;
   /* make the inside scroll */
   overflow-y: auto;
   padding: 16px;
