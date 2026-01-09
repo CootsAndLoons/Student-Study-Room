@@ -7,6 +7,7 @@ import (
 	"studentStudyRoom/controllers"
 	"studentStudyRoom/database"
 	"studentStudyRoom/logger"
+	"studentStudyRoom/services"
 )
 
 func main() {
@@ -24,8 +25,10 @@ func main() {
 		logger.Error("Couldn't initialize the database")
 		fmt.Println(err)
 	}
+	canvasService := services.NewCanvasService(&http.Client{})
+	courseService := services.NewCourseService(db, canvasService)
 
-	handlerFactory, err := controllers.NewHandlerFactory(logger, db)
+	handlerFactory, err := controllers.NewHandlerFactory(logger, db, courseService)
 	if err != nil {
 		logger.Error("Problem initializing the factory", err)
 	}

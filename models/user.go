@@ -11,7 +11,7 @@ type User struct {
 }
 
 func CreateUser(db *sqlx.DB, name, email, password, canvasAPIKey string) error {
-	sql := `INSERT INTO users (name, email, password, canvas_api_key) VALUES (?,?,?);`
+	sql := `INSERT INTO users (name, email, password, canvas_api_key) VALUES (?,?,?,?);`
 	_, err := db.Exec(sql, name, email, password, canvasAPIKey)
 	return err
 }

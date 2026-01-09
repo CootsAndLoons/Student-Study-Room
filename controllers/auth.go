@@ -25,12 +25,13 @@ func (hf *HandlerFactory) SignUp(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		hf.Logger.Error("Can't encrypt password", err)
 	}
-	encryptedAPIKey, err := encrypt(canvas_api_key)
-	if err != nil {
-		hf.Logger.Error("Can't encrypt API key", err)
-	}
-
-	err = models.CreateUser(hf.DB, name, email, encryptedPassword, encryptedAPIKey)
+	/*
+		encryptedAPIKey, err := encrypt(canvas_api_key)
+		if err != nil {
+			hf.Logger.Error("Can't encrypt API key", err)
+		}
+	*/
+	err = models.CreateUser(hf.DB, name, email, encryptedPassword, canvas_api_key)
 	if err != nil {
 		hf.Logger.Error("Can't create user", err)
 	}
