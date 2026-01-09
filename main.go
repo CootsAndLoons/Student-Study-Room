@@ -36,7 +36,7 @@ func main() {
 
 	http.HandleFunc("GET /app", handlerFactory.ShowAppHandler)
 
-	http.Handle("GET /css/", http.StripPrefix("/css/", http.FileServer(http.Dir("static/css"))))
+	http.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 
 	logger.Info("Server starting on http://localhost:8000")
 	http.ListenAndServe(":8000", nil)

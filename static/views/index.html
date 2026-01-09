@@ -7,10 +7,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Landing Page Layout</title>
-  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/static/css/style.css">
 </head>
 
 <body>
+  <svg xmlns="http://www.w3.org/2000/svg" version="1.1" style ="display: none;">
+  <defs>
+    <filter id="goo">
+      <feGaussianBlur in="SourceGraphic" result="blur" stdDeviation="10"></feGaussianBlur>
+      <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 21 -7" result="goo"></feColorMatrix>
+      <feBlend in2="goo" in="SourceGraphic" result="mix"></feBlend>
+    </filter>
+  </defs>
+  </svg>
+
   <div class="frame">
     <header class="topbar">
       <div class="topbar-left">
@@ -29,8 +39,30 @@
       </nav>
 
       <div class="auth">
-        <a class="btn" href="/login">Log in</a>
-        <a class="btn primary" href="/signup">Sign up</a>
+        <a class="blob-btn" href="/login">
+          Log in
+          <span class="blob-btn__inner">
+            <span class="blob-btn__blobs">
+              <span class="blob-btn__blob"></span>
+              <span class="blob-btn__blob"></span>
+              <span class="blob-btn__blob"></span>
+              <span class="blob-btn__blob"></span>
+            </span>
+          </span>
+        </a>
+        <a class="blob-btn" href="/signup">
+          Sign up
+          <span class="blob-btn__inner">
+            <span class="blob-btn__blobs">
+              <span class="blob-btn__blob"></span>
+              <span class="blob-btn__blob"></span>
+              <span class="blob-btn__blob"></span>
+              <span class="blob-btn__blob"></span>
+            </span>
+          </span>
+
+
+        </a>
       </div>
     </header>
 
