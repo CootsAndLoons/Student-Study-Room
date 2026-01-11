@@ -80,24 +80,6 @@ body {
   flex: 0 0 auto;
 }
 
-.logo::before,
-.logo::after {
-  content: "";
-  position: absolute;
-  inset: 9px;
-  border-top: 2px solid var(--ink);
-  top: 50%;
-  transform-origin: center;
-}
-
-.logo::before {
-  transform: translateY(-50%) rotate(45deg);
-}
-
-.logo::after {
-  transform: translateY(-50%) rotate(-45deg);
-}
-
 /* Center: nav boxes (X placeholders) */
 .nav {
   display: flex;
@@ -123,30 +105,6 @@ body {
   align-items: center;
   justify-content: center;
   background: var(--paper);
-}
-
-.nav a::before,
-.nav a::after {
-  content: "";
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  top: 50%;
-  border-top: 2px solid var(--ink);
-  transform-origin: center;
-  opacity: 0.35;
-}
-
-.nav a::before {
-  transform: translateY(-50%) rotate(18deg);
-}
-
-.nav a::after {
-  transform: translateY(-50%) rotate(-18deg);
-}
-
-.nav a:hover {
-  transform: translateY(-1px);
 }
 
 /* Right: login/signup */
@@ -253,15 +211,7 @@ body {
   margin-top: 12px;
 }
 
-/* “text scribble” placeholder like your sketch */
-.scribble {
-  margin-top: 12px;
-  border-radius: 10px;
-  height: 70px;
-  background:
-    linear-gradient(transparent 30%, rgba(0, 0, 0, 0.08) 30%, rgba(0, 0, 0, 0.08) 37%, transparent 37%),
-    linear-gradient(transparent 60%, rgba(0, 0, 0, 0.08) 60%, rgba(0, 0, 0, 0.08) 67%, transparent 67%);
-}
+
 
 /* Content sections to emphasize scrolling */
 .section {
