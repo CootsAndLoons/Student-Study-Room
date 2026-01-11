@@ -1,7 +1,13 @@
 package controllers
 
 import (
+	"crypto/aes"
+	"crypto/cipher"
+	"crypto/rand"
+	"encoding/base64"
+	"io"
 	"net/http"
+	"os"
 	"studentStudyRoom/models"
 
 	"golang.org/x/crypto/bcrypt"
@@ -21,17 +27,16 @@ func (hf *HandlerFactory) SignUp(w http.ResponseWriter, r *http.Request) {
 	password := r.FormValue("password")
 	canvas_api_key := r.FormValue("canvas_api_key")
 
-	encryptedPassword, err := encrypt(password)
+	encryptedPassword, err := encryptPassword(password)
 	if err != nil {
 		hf.Logger.Error("Can't encrypt password", err)
 	}
-	/*
-		encryptedAPIKey, err := encrypt(canvas_api_key)
-		if err != nil {
-			hf.Logger.Error("Can't encrypt API key", err)
-		}
-	*/
-	err = models.CreateUser(hf.DB, name, email, encryptedPassword, canvas_api_key)
+	encryptedAPIKey, err := encryptAPIKey(canvas_api_key)
+	if err != nil {
+		hf.Logger.Error("Can't encrypt API key", err)
+	}
+
+	err = models.CreateUser(hf.DB, name, email, encryptedPassword, encryptedAPIKey)
 	if err != nil {
 		hf.Logger.Error("Can't create user", err)
 	}
@@ -56,7 +61,7 @@ func (hf *HandlerFactory) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if !decrypt(user.Password, password) {
+	if !decryptPassword(user.Password, password) {
 		hf.Logger.Error("Invalid password", err)
 		return
 	}
@@ -84,7 +89,7 @@ func (hf *HandlerFactory) Login(w http.ResponseWriter, r *http.Request) {
 
 }
 
-func encrypt(value string) (string, error) {
+func encryptPassword(value string) (string, error) {
 	encryptedValue, err := bcrypt.GenerateFromPassword([]byte(value), 12)
 	if err != nil {
 		return "", err
@@ -92,9 +97,28 @@ func encrypt(value string) (string, error) {
 	return string(encryptedValue), nil
 }
 
-func decrypt(hashedPassword, password string) bool {
+func decryptPassword(hashedPassword, password string) bool {
 	if err := bcrypt.CompareHashAndPassword([]byte(hashedPassword), []byte(password)); err != nil {
 		return false
 	}
 	return true
+}
+
+func encryptAPIKey(apikey string) (string, error) {
+	block, err := aes.NewCipher([]byte(os.Getenv("API_KEY")))
+	if err != nil {
+		return "", err
+	}
+	gcm, err := cipher.NewGCM(block)
+	if err != nil {
+		return "", err
+	}
+	nonce := make([]byte, gcm.NonceSize())
+	if _, err := io.ReadFull(rand.Reader, nonce); err != nil {
+		return "", err
+	}
+
+	ciphertext := gcm.Seal(nonce, nonce, []byte(apikey), nil)
+
+	return base64.StdEncoding.EncodeToString(ciphertext), nil
 }

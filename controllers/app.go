@@ -11,22 +11,22 @@ import (
 func (hf *HandlerFactory) ShowAppHandler(w http.ResponseWriter, r *http.Request) {
 
 	user := customContext.GetUserContext(r.Context())
-	/*
-		courses, err := hf.CourseService.GetUserCourses(user.ID, user.CanvasAPIKey)
-		if err != nil {
-			hf.Logger.Error("Failed to get courses", err)
-			http.Error(w, "Failed to load courses", http.StatusInternalServerError)
-			return
-		}
 
-		data := struct {
-			Courses []models.Course
-			User    int
-		}{
-			Courses: courses,
-			User:    user.ID,
-		}
-	*/
+	courses, err := hf.CourseService.GetUserCourses(user.ID, user.CanvasAPIKey)
+	if err != nil {
+		hf.Logger.Error("Failed to get courses", err)
+		http.Error(w, "Failed to load courses", http.StatusInternalServerError)
+		return
+	}
+
+	data1 := struct {
+		Courses []models.Course
+		User    int
+	}{
+		Courses: courses,
+		User:    user.ID,
+	}
+	fmt.Println(data1)
 	subjects, err := models.GetUserSubjects(hf.DB, user.ID)
 	if err != nil {
 		hf.Logger.Error("Problem getting subjects", err)
