@@ -41,6 +41,7 @@ func main() {
 	http.HandleFunc("POST /login", handlerFactory.Login)
 
 	http.HandleFunc("GET /app", handlerFactory.Authenticate(handlerFactory.ShowAppHandler))
+	http.HandleFunc("POST /app", handlerFactory.Authenticate(handlerFactory.AddSubject))
 
 	http.Handle("/css/", http.StripPrefix("/css/", http.FileServer(http.Dir("static/css"))))
 

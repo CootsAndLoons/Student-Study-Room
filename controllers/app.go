@@ -1,6 +1,7 @@
 package controllers
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"studentStudyRoom/customContext"
@@ -10,20 +11,53 @@ import (
 func (hf *HandlerFactory) ShowAppHandler(w http.ResponseWriter, r *http.Request) {
 
 	user := customContext.GetUserContext(r.Context())
-	courses, err := hf.CourseService.GetUserCourses(user.ID, user.CanvasAPIKey)
+	/*
+		courses, err := hf.CourseService.GetUserCourses(user.ID, user.CanvasAPIKey)
+		if err != nil {
+			hf.Logger.Error("Failed to get courses", err)
+			http.Error(w, "Failed to load courses", http.StatusInternalServerError)
+			return
+		}
+
+		data := struct {
+			Courses []models.Course
+			User    int
+		}{
+			Courses: courses,
+			User:    user.ID,
+		}
+	*/
+	subjects, err := models.GetUserSubjects(hf.DB, user.ID)
 	if err != nil {
-		hf.Logger.Error("Failed to get courses", err)
-		http.Error(w, "Failed to load courses", http.StatusInternalServerError)
+		hf.Logger.Error("Problem getting subjects", err)
+		return
+	}
+	data := struct {
+		Subjects []models.Subject
+	}{
+		Subjects: subjects,
+	}
+	fmt.Println(data)
+	hf.Render(w, "app", data)
+}
+
+func (hf *HandlerFactory) AddSubject(w http.ResponseWriter, r *http.Request) {
+	user := customContext.GetUserContext(r.Context())
+
+	var data models.Subject
+	err := json.NewDecoder(r.Body).Decode(&data)
+	if err != nil {
+		http.Error(w, "Bad request", http.StatusBadRequest)
 		return
 	}
 
-	data := struct {
-		Courses []models.Course
-		User    int
-	}{
-		Courses: courses,
-		User:    user.ID,
+	subject, err := models.AddUserSubject(hf.DB, user.ID, data.Name)
+	if err != nil {
+		http.Error(w, "Failed to add subject", http.StatusInternalServerError)
+		return
 	}
-	fmt.Println(data)
-	hf.Render(w, "app", nil)
+	fmt.Println(*subject)
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(*subject)
+
 }
