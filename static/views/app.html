@@ -6,7 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/static/css/app.css">
-    <link href="rainbow.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/stopwatch.css">
+    <link href="/static/css/button.css" rel="stylesheet">
     <title>Study Room</title>
   </head>
   <body>
@@ -27,6 +28,32 @@
       <p>no subjects yet :)</p>
       {{end}}
     </div>
+
+    <div class="container">
+        <h1>You have studied for:</h1>
+        <div id="time">
+            <span class="digit" id="hr">
+                00</span>
+            <span class="txt">Hr</span>
+            <span class="digit" id="min">
+                00</span>
+            <span class="txt">Min</span>
+            <span class="digit" id="sec">
+                00</span>
+            <span class="txt">Sec</span>
+            <span class="digit" id="count">
+                00</span>
+        </div>
+        <div id="buttons">
+            <button class="btn" id="start">
+                Start</button>
+            <button class="btn" id="stop">
+                Stop</button>
+            <button class="btn" id="reset">
+                Reset</button>
+        </div>
+    </div>
+    <script src="script.js"></script>
 
     <dialog id="dialog">
       <h2>Add New Subject</h2>
