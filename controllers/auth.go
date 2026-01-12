@@ -5,6 +5,7 @@ import (
 	"crypto/cipher"
 	"crypto/rand"
 	"encoding/base64"
+	"fmt"
 	"io"
 	"net/http"
 	"os"
@@ -18,6 +19,7 @@ func (hf *HandlerFactory) ShowSignupHandler(w http.ResponseWriter, r *http.Reque
 }
 
 func (hf *HandlerFactory) SignUp(w http.ResponseWriter, r *http.Request) {
+	fmt.Println("Signup attempt")
 	if err := r.ParseForm(); err != nil {
 		http.Error(w, "Failed to parse form", http.StatusBadRequest)
 		return
