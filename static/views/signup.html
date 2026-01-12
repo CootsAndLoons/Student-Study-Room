@@ -23,51 +23,122 @@
     </defs>
     </svg>
 
-    <h1 class="mb-4">Sign Up</h1>
+    <section class="card">
+        <form id="signupForm" method="post" action="/signup" style="width: 100%;">
 
-    <form method="post" action="/signup" class="auth-form text-center">
-      <div class="mb-3">
-      <label for="name" class="form-label">Enter your name: </label>
-      <input placeholder="John Doe" type="text" id="name" name="name" class="form-control" required />
-      </div>
+          <div id="step-1">
+            <h1>Create Account</h1>
+            <div class="auth-field">
+              <label for="email">Email address</label>
+              <input id="email" name="email" type="email" required placeholder="john.doe@example.com" />
+            </div>
 
-      <div class="mb-3">
-      <label for="email" class="form-label">Enter your email: </label>
-      <input placeholder="john.doe@example.com" type="email" id="email" name="email" class="form-control" required />
-      </div>
+            <div class="auth-field">
+              <label for="password">Password</label>
+              <input id="password" name="password" type="password" required placeholder="********" />
+            </div>
 
-      <section class="card">
-        <h1>Create Account</h1>
-        <form method="post" action="/signup">
-          <div class="auth-field">
-            <label for="email">Email address</label>
-            <input id="email" name="email" type="email" required placeholder="john.doe@example.com" />
-          </div>
-
-          <div class="auth-field">
-            <label for="password">Password</label>
-            <input id="password" name="password" type="password" required placeholder="********" />
-          </div>
-
-          <div class="actions" style="margin-top: 30px; text-align: center;">
-            <button type="submit" class="blob-btn w-100">
-              Sign up
-              <span class="blob-btn__inner">
-                <span class="blob-btn__blobs">
-                  <span class="blob-btn__blob"></span>
-                  <span class="blob-btn__blob"></span>
-                  <span class="blob-btn__blob"></span>
-                  <span class="blob-btn__blob"></span>
+            <div class="actions" style="margin-top: 30px; text-align: center;">
+              <button type="button" id="nextBtn" class="blob-btn w-100">
+                Next
+                <span class="blob-btn__inner">
+                  <span class="blob-btn__blobs">
+                    <span class="blob-btn__blob"></span>
+                    <span class="blob-btn__blob"></span>
+                    <span class="blob-btn__blob"></span>
+                    <span class="blob-btn__blob"></span>
+                  </span>
                 </span>
-              </span>
-            </button>
-            <p class="muted">
-                Already have an account? <a href="/login">Log in</a>
-            </p>
+              </button>
+              <p class="muted">
+                  Already have an account? <a href="/login">Log in</a>
+              </p>
+            </div>
           </div>
+
+          <div id="step-2" style="display: none;">
+            <h1>Onboarding</h1>
+            
+            <div class="auth-field">
+               <label for="name">Full Name</label>
+               <input id="name" name="name" type="text" required placeholder="John Doe" />
+            </div>
+
+            <div class="auth-field">
+               <label for="canvas_api_key">Canvas API Key</label>
+               <input id="canvas_api_key" name="canvas_api_key" type="text" placeholder="Access Token" />
+            </div>
+
+            <div id="error-message" class="error-message"></div>
+
+            <div class="actions" style="margin-top: 30px; text-align: center;">
+              <button type="submit" class="blob-btn w-100">
+                Sign up
+                <span class="blob-btn__inner">
+                  <span class="blob-btn__blobs">
+                    <span class="blob-btn__blob"></span>
+                    <span class="blob-btn__blob"></span>
+                    <span class="blob-btn__blob"></span>
+                    <span class="blob-btn__blob"></span>
+                  </span>
+                </span>
+              </button>
+            </div>
+          </div>
+
         </form>
-      </section>
-    </main>
+    </section>
+
+    <script>
+      // Navigation Logic
+      document.getElementById('nextBtn').addEventListener('click', function() {
+        const email = document.getElementById('email');
+        const password = document.getElementById('password');
+        
+        if (email.checkValidity() && password.checkValidity() && email.value && password.value) {
+           document.getElementById('step-1').style.display = 'none';
+           document.getElementById('step-2').style.display = 'block';
+        } else {
+           // Trigger browser validation UI
+           document.getElementById('signupForm').reportValidity();
+        }
+      });
+
+      // Submission Logic
+      document.getElementById('signupForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const errorDiv = document.getElementById('error-message');
+        const formData = new FormData(this);
+        
+        try {
+          const response = await fetch('/signup', {
+            method: 'POST',
+            body: new URLSearchParams(formData),
+            headers: {
+              'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            redirect: 'follow' 
+          });
+
+          if (response.ok) {
+            // Assume success
+             errorDiv.textContent = "Account created! Redirecting to login...";
+             errorDiv.style.color = "green";
+             errorDiv.style.display = 'block';
+             setTimeout(() => window.location.href = "/login", 1500);
+          } else {
+             errorDiv.textContent = "Signup failed. Please try again.";
+             errorDiv.style.display = 'block';
+          }
+        } catch (error) {
+          console.error('Error:', error);
+          errorDiv.textContent = "Network error. Please try again.";
+          errorDiv.style.display = 'block';
+        }
+      });
+    </script>
+
   </body>
 </html>
 

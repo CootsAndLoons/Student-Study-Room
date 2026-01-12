@@ -32,16 +32,18 @@
         <form method="post" action="/login" style="width: 100%;">
           <div class="auth-field">
             <label for="email">Email</label>
-            <input id="email" name="email" type="email" required />
+            <input id="email" name="email" type="email" required placeholder="john.doe@example.com"/>
           </div>
 
           <div class="auth-field">
             <label for="password">Password</label>
-            <input id="password" name="password" type="password" required />
+            <input id="password" name="password" type="password" required placeholder="********" />
           </div>
 
+          <div id="error-message" class="error-message"></div>
+
           <div class="actions" style="margin-top: 30px; text-align: center;">
-            <a class="blob-btn " href="/login">
+            <button type="submit" class="blob-btn w-100">
               Log in
               <span class="blob-btn__inner">
                 <span class="blob-btn__blobs">
@@ -60,6 +62,48 @@
         </form>
       </section>
     </main>
+
+    <script>
+      document.querySelector('form').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const errorDiv = document.getElementById('error-message');
+        const formData = new FormData(this);
+        
+        try {
+          const response = await fetch('/login', {
+            method: 'POST',
+            body: new URLSearchParams(formData),
+            headers: {
+              'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            redirect: 'follow' 
+          });
+
+          console.log(response);
+
+          if (response.redirected) {
+             // Successful login redirected us
+            window.location.href = response.url;
+          } else if (response.ok) {
+            // Server returned 200 OK but didn't redirect -> Failed login
+             console.log("Invalid email or password.");
+             errorDiv.textContent = "Invalid email or password.";
+             errorDiv.style.display = 'block';
+          } else {
+            // Server returned error code
+            console.log("An error occurred. Please try again.");
+            errorDiv.textContent = "An error occurred. Please try again.";
+            errorDiv.style.display = 'block';
+          }
+        } catch (error) {
+          console.error('Error:', error);
+          console.log("Network error. Please try again.");
+          errorDiv.textContent = "Network error. Please try again.";
+          errorDiv.style.display = 'block';
+        }
+      });
+    </script>
   </body>
 </html>
 
