@@ -1,26 +1,90 @@
 package controllers
 
-import "net/http"
+import (
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"studentStudyRoom/customContext"
+	"studentStudyRoom/models"
+)
 
 func (hf *HandlerFactory) ShowAppHandler(w http.ResponseWriter, r *http.Request) {
-	session, err := hf.Store.Get(r, "idkHowToNameIt")
+
+	user := customContext.GetUserContext(r.Context())
+
+	courses, err := hf.CourseService.GetUserCourses(user.ID, user.CanvasAPIKey)
 	if err != nil {
-		hf.Logger.Error("Error getting session", err)
-		http.Error(w, "Session error", http.StatusInternalServerError)
+		hf.Logger.Error("Failed to get courses", err)
+		http.Error(w, "Failed to load courses", http.StatusInternalServerError)
 		return
 	}
 
-	authenticated, ok := session.Values["authenticated"].(bool)
-	if !ok || !authenticated {
-		http.Redirect(w, r, "/login", http.StatusSeeOther)
+	data1 := struct {
+		Courses []models.Course
+		User    int
+	}{
+		Courses: courses,
+		User:    user.ID,
+	}
+	fmt.Println(data1)
+	subjects, err := models.GetUserSubjects(hf.DB, user.ID)
+	if err != nil {
+		hf.Logger.Error("Problem getting subjects", err)
 		return
 	}
-
-	email, ok := session.Values["email"].(string)
-	if !ok {
-		http.Error(w, "Invalid session data", http.StatusInternalServerError)
-		return
+	data := struct {
+		Subjects []models.Subject
+	}{
+		Subjects: subjects,
 	}
-	hf.Logger.Info(email)
-	hf.Render(w, "app", nil)
+	fmt.Println(data)
+	hf.Render(w, "app", data)
 }
+
+func (hf *HandlerFactory) AddSubject(w http.ResponseWriter, r *http.Request) {
+	user := customContext.GetUserContext(r.Context())
+
+	var data models.Subject
+	err := json.NewDecoder(r.Body).Decode(&data)
+	if err != nil {
+		http.Error(w, "Bad request", http.StatusBadRequest)
+		return
+	}
+
+	subject, err := models.AddUserSubject(hf.DB, user.ID, data.Name)
+	if err != nil {
+		http.Error(w, "Failed to add subject", http.StatusInternalServerError)
+		return
+	}
+	fmt.Println(*subject)
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(*subject)
+}
+
+/*
+func (hf *HandlerFactory) EnterStudyRoom(w http.ResponseWriter, r *http.Request) {
+	c, err := websocket.Accept(w, r, nil)
+	if err != nil {
+		// ...
+	}
+	defer c.CloseNow()
+
+	// Set the context as needed. Use of r.Context() is not recommended
+	// to avoid surprising behavior (see http.Hijacker).
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second*10)
+	defer cancel()
+
+	var v any
+	err = wsjson.Read(ctx, c, &v)
+	if err != nil {
+		// ...
+	}
+
+	log.Printf("received: %v", v)
+
+	c.Close(websocket.StatusNormalClosure, "")
+})
+
+
+}
+*/

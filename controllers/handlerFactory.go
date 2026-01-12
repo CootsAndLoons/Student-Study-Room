@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"os"
 	"studentStudyRoom/logger"
+	"studentStudyRoom/services"
 	"text/template"
 
 	"github.com/gorilla/sessions"
@@ -12,13 +13,15 @@ import (
 )
 
 type HandlerFactory struct {
-	Templates *template.Template
-	Logger    *logger.CustomLogger
-	DB        *sqlx.DB
-	Store     *sessions.CookieStore
+	Templates     *template.Template
+	Logger        *logger.CustomLogger
+	DB            *sqlx.DB
+	Store         *sessions.CookieStore
+	Client        *http.Client
+	CourseService *services.CourseService
 }
 
-func NewHandlerFactory(logger *logger.CustomLogger, db *sqlx.DB) (*HandlerFactory, error) {
+func NewHandlerFactory(logger *logger.CustomLogger, db *sqlx.DB, courseService *services.CourseService) (*HandlerFactory, error) {
 	templates, err := template.ParseGlob("static/views/*.html")
 	if err != nil {
 		return nil, err
@@ -28,11 +31,14 @@ func NewHandlerFactory(logger *logger.CustomLogger, db *sqlx.DB) (*HandlerFactor
 	if err != nil {
 		logger.Error("Warning: .env file not found")
 	}
+
 	return &HandlerFactory{
-		Templates: templates,
-		Logger:    logger,
-		DB:        db,
-		Store:     sessions.NewCookieStore([]byte(os.Getenv("SESSION_KEY"))),
+		Templates:     templates,
+		Logger:        logger,
+		DB:            db,
+		Store:         sessions.NewCookieStore([]byte(os.Getenv("SESSION_KEY"))),
+		Client:        &http.Client{},
+		CourseService: courseService,
 	}, nil
 }
 

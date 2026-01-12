@@ -6,7 +6,10 @@ tool github.com/air-verse/air
 
 require golang.org/x/crypto v0.46.0
 
-require github.com/gorilla/securecookie v1.1.2 // indirect
+require (
+	github.com/coder/websocket v1.8.14 // indirect
+	github.com/gorilla/securecookie v1.1.2 // indirect
+)
 
 require (
 	dario.cat/mergo v1.0.2 // indirect
