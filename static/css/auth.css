@@ -1,9 +1,10 @@
 :root {
-  --ink: #111;
-  --paper: #fff;
-  --page: #f5f5f5;
-  --bgzone: #7b7b7b;
-  --shadow: 0 14px 35px rgba(0, 0, 0, 0.12);
+  --color-darkest: #184E6C;
+  --color-dark: #387EA2;
+  --color-medium: #5BA3C6;
+  --color-light: #9BCBE5;
+  --color-lightest: #DDECF6;
+  --shadow: 0 14px 35px #184E6C;
   --radius: 10px;
 }
 
@@ -14,8 +15,8 @@
 body {
   margin: 0;
   font-family: system-ui, Arial, sans-serif;
-  background: var(--page);
-  color: var(--ink);
+  background: var(--color-lightest);
+  color: var(--color-darkest);
   min-height: 100vh;
 }
 
@@ -30,10 +31,10 @@ main {
 .card {
   width: 100%;
   max-width: 400px;
-  border: 1px solid #ddd;
+  border: 1px solid var(--color-darkest);
   border-radius: 14px;
   padding: 20px;
-  background: white;
+  background: var(--color-light);
 }
 
 .card h1 {
@@ -49,7 +50,7 @@ main {
 
 .card input {
   padding: 10px 12px;
-  border: 1px solid #ddd;
+  border: 1px solid var(--color-lightest);
   border-radius: 10px;
   width: 100%;
   box-sizing: border-box;
@@ -61,8 +62,8 @@ main {
   border: 0;
   border-radius: 10px;
   cursor: pointer;
-  background-color: var(--ink);
-  color: var(--paper);
+  background-color: var(--color-darkest);
+  color: var(--color-lightest);
   font-weight: bold;
 }
 
@@ -80,7 +81,7 @@ main {
 /* TOP NAV */
 .topnav {
   width: 100%;
-  background-color: #333;
+  background-color: var(--color-dark);
   overflow: hidden;
   position: absolute;
   top: 0;
@@ -89,7 +90,7 @@ main {
 
 .topnav a {
   float: left;
-  color: #f2f2f2;
+  color: var(--color-light);
   text-align: center;
   padding: 14px 16px;
   text-decoration: none;
@@ -97,131 +98,16 @@ main {
 }
 
 .topnav a:hover {
-  background-color: #ddd;
+  background-color: var(--color-medium);
   color: black;
 }
 
 .topnav a.active {
-  background-color: #04AA6D;
+  background-color: var(--color-medium);
   color: white;
 }
 
-/* Blob Button Styles (Shared) */
-.blob-btn {
-  z-index: 1;
-  position: relative;
-  display: inline-block;
-  text-decoration: none;
-  padding: 20px 46px;
-  margin-bottom: 30px;
-  text-align: center;
-  text-transform: uppercase;
-  color: #0505a9;
-  font-size: 16px;
-  font-weight: bold;
-  background-color: transparent;
-  outline: none;
-  border: none;
-  cursor: pointer;
-  border-radius: 30px;
-}
 
-.blob-btn:before {
-  content: "";
-  z-index: 1;
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
-  border: 2px solid #0505a9;
-  border-radius: 30px;
-}
-
-.blob-btn:after {
-  content: "";
-  z-index: -2;
-  position: absolute;
-  left: 3px;
-  top: 3px;
-  width: 100%;
-  height: 100%;
-  background: #0505a9;
-  transition: all 0.3s 0.2s;
-  border-radius: 30px;
-}
-
-.blob-btn:hover {
-  color: #fff;
-  border-radius: 30px;
-}
-
-.blob-btn:hover:after {
-  transition: all 0.3s;
-  left: 0;
-  top: 0;
-  border-radius: 30px;
-}
-
-.blob-btn__inner {
-  z-index: -1;
-  overflow: hidden;
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
-  border-radius: 30px;
-  background: #fff;
-}
-
-.blob-btn__blobs {
-  position: relative;
-  display: block;
-  height: 100%;
-  filter: url("#goo");
-}
-
-.blob-btn__blob {
-  position: absolute;
-  top: 2px;
-  width: 25%;
-  height: 100%;
-  background: #0505a9;
-  border-radius: 100%;
-  transform: translate3d(0, 150%, 0) scale(1.7);
-  transition: transform 0.45s;
-}
-
-@supports (filter: url("#goo")) {
-  .blob-btn__blob {
-    transform: translate3d(0, 150%, 0) scale(1.4);
-  }
-}
-
-.blob-btn__blob:nth-child(1) {
-  left: 0%;
-  transition-delay: 0s;
-}
-
-.blob-btn__blob:nth-child(2) {
-  left: 30%;
-  transition-delay: 0.08s;
-}
-
-.blob-btn__blob:nth-child(3) {
-  left: 60%;
-  transition-delay: 0.16s;
-}
-
-.blob-btn__blob:nth-child(4) {
-  left: 90%;
-  transition-delay: 0.24s;
-}
-
-.blob-btn:hover .blob-btn__blob {
-  transform: translateZ(0) scale(1.7);
-}
 
 .error-message {
   color: #dc3545;

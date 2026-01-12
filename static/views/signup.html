@@ -23,7 +23,8 @@
     </defs>
     </svg>
 
-    <section class="card">
+    <main>
+      <section class="card">
         <form id="signupForm" method="post" action="/signup" style="width: 100%;">
 
           <div id="step-1">
@@ -72,7 +73,7 @@
             <div id="error-message" class="error-message"></div>
 
             <div class="actions" style="margin-top: 30px; text-align: center;">
-              <button type="submit" class="blob-btn w-100">
+              <button type="submit" class="blob-btn">
                 Sign up
                 <span class="blob-btn__inner">
                   <span class="blob-btn__blobs">
@@ -85,10 +86,9 @@
               </button>
             </div>
           </div>
-
         </form>
-    </section>
-
+      </section>
+    </main>
     <script>
       // Navigation Logic
       document.getElementById('nextBtn').addEventListener('click', function() {
