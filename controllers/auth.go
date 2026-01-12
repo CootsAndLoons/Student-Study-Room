@@ -16,6 +16,7 @@ func (hf *HandlerFactory) SignUp(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Failed to parse form", http.StatusBadRequest)
 		return
 	}
+	name := r.FormValue("name")
 	email := r.FormValue("email")
 	password := r.FormValue("password")
 	canvas_api_key := r.FormValue("canvas_api_key")
@@ -29,7 +30,7 @@ func (hf *HandlerFactory) SignUp(w http.ResponseWriter, r *http.Request) {
 		hf.Logger.Error("Can't encrypt API key", err)
 	}
 
-	err = models.CreateUser(hf.DB, email, encryptedPassword, encryptedAPIKey)
+	err = models.CreateUser(hf.DB, name, email, encryptedPassword, encryptedAPIKey)
 	if err != nil {
 		hf.Logger.Error("Can't create user", err)
 	}
@@ -66,6 +67,8 @@ func (hf *HandlerFactory) Login(w http.ResponseWriter, r *http.Request) {
 	}
 
 	session.Options.SameSite = 1
+	session.Values["name"] = user.Name
+	session.Values["canvas_api_key"] = user.CanvasAPIKey
 	session.Values["email"] = user.Email
 	session.Values["user_id"] = user.ID
 	session.Values["authenticated"] = true

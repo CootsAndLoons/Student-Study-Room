@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"log"
 	"net/http"
 	"studentStudyRoom/controllers"
@@ -14,12 +15,14 @@ func main() {
 	db, err := database.New()
 	if err != nil {
 		log.Fatalf("Failed to connect to database: %v", err)
+		fmt.Println(err)
 	}
 	defer db.Close()
 
 	err = database.CreateTables(db)
 	if err != nil {
 		logger.Error("Couldn't initialize the database")
+		fmt.Println(err)
 	}
 
 	handlerFactory, err := controllers.NewHandlerFactory(logger, db)
@@ -34,7 +37,7 @@ func main() {
 	http.HandleFunc("GET /login", handlerFactory.ShowLoginHandler)
 	http.HandleFunc("POST /login", handlerFactory.Login)
 
-	http.HandleFunc("GET /app", handlerFactory.ShowAppHandler)
+	http.HandleFunc("GET /app", handlerFactory.Authenticate(handlerFactory.ShowAppHandler))
 
 	http.Handle("/css/", http.StripPrefix("/css/", http.FileServer(http.Dir("static/css"))))
 
