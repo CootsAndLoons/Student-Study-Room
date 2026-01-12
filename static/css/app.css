@@ -31,6 +31,10 @@ nav a:hover {
   color: var(--color-light);
 }
 
+nav a:last-child {
+  margin-left: auto;
+}
+
 button {
   background-color: var(--color-dark);
   color: white;

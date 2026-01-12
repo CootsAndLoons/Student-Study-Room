@@ -14,10 +14,10 @@
     <nav>
       <a href="/insights">insights</a>
       <a href="/settings">settings</a>
+      <a href="/logout">logout</a>
     </nav>
 
     <button id="showDialog">Add Subject</button>
-    <!--Add some sort of toast or something that confirms that the subject has been added-->
     <div id="subjectsList">
       {{if .Subjects}} {{range .Subjects}}
       <div class="subject-item" data-id="{{.ID}}">
