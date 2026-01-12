@@ -1,11 +1,13 @@
 package main
 
 import (
+	"fmt"
 	"log"
 	"net/http"
 	"studentStudyRoom/controllers"
 	"studentStudyRoom/database"
 	"studentStudyRoom/logger"
+	"studentStudyRoom/services"
 )
 
 func main() {
@@ -14,15 +16,19 @@ func main() {
 	db, err := database.New()
 	if err != nil {
 		log.Fatalf("Failed to connect to database: %v", err)
+		fmt.Println(err)
 	}
 	defer db.Close()
 
 	err = database.CreateTables(db)
 	if err != nil {
 		logger.Error("Couldn't initialize the database")
+		fmt.Println(err)
 	}
+	canvasService := services.NewCanvasService(&http.Client{})
+	courseService := services.NewCourseService(db, canvasService)
 
-	handlerFactory, err := controllers.NewHandlerFactory(logger, db)
+	handlerFactory, err := controllers.NewHandlerFactory(logger, db, courseService)
 	if err != nil {
 		logger.Error("Problem initializing the factory", err)
 	}
@@ -34,7 +40,8 @@ func main() {
 	http.HandleFunc("GET /login", handlerFactory.ShowLoginHandler)
 	http.HandleFunc("POST /login", handlerFactory.Login)
 
-	http.HandleFunc("GET /app", handlerFactory.ShowAppHandler)
+	http.HandleFunc("GET /app", handlerFactory.Authenticate(handlerFactory.ShowAppHandler))
+	http.HandleFunc("POST /app", handlerFactory.Authenticate(handlerFactory.AddSubject))
 
 	http.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 

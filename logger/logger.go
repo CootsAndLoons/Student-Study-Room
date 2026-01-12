@@ -1,6 +1,9 @@
 package logger
 
-import "log"
+import (
+	"fmt"
+	"log"
+)
 
 type CustomLogger struct {
 	*log.Logger
@@ -13,13 +16,13 @@ func New() *CustomLogger {
 }
 
 func (l *CustomLogger) Info(msg string) {
-	l.Println("[INFO]", msg)
+	l.Output(2, "[INFO]"+msg)
 }
 
 func (l *CustomLogger) Error(msg string, err ...error) {
 	if len(err) > 0 && err[0] != nil {
-		l.Printf("[ERROR] %s: %v", msg, err[0])
+		l.Output(2, fmt.Sprintf("[ERROR] %s: %v", msg, err[0]))
 	} else {
-		l.Println("[ERROR]", msg)
+		l.Output(2, "[ERROR]"+msg)
 	}
 }
