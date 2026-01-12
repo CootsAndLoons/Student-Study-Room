@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="/static/css/app.css">
     <link rel="stylesheet" href="/static/css/stopwatch.css">
     <link href="/static/css/button.css" rel="stylesheet">
+
     <title>Study Room</title>
   </head>
   <body>
@@ -53,7 +54,7 @@
                 Reset</button>
         </div>
     </div>
-    <script src="script.js"></script>
+
 
     <dialog id="dialog">
       <h2>Add New Subject</h2>
@@ -67,7 +68,9 @@
       </form>
     </dialog>
 
-    <script>
+    <script type="module">
+      import { stopWatch, pad } from "/static/js/stopwatch.js";
+      
       const dialog = document.getElementById("dialog");
       const showBtn = document.getElementById("showDialog");
       const cancelBtn = document.getElementById("cancelBtn");
