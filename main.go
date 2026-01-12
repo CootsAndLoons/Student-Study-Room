@@ -43,6 +43,7 @@ func main() {
 	http.HandleFunc("GET /app", handlerFactory.Authenticate(handlerFactory.ShowAppHandler))
 	http.HandleFunc("POST /app", handlerFactory.Authenticate(handlerFactory.AddSubject))
 
+	http.HandleFunc("GET /settings", handlerFactory.Authenticate(handlerFactory.ShowSettingsHandler))
 	http.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 
 	logger.Info("Server starting on http://localhost:8000")

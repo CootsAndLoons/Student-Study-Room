@@ -1,0 +1,97 @@
+:root {
+  --color-darkest: #184E6C;
+  --color-dark: #387EA2;
+  --color-medium: #5BA3C6;
+  --color-light: #9BCBE5;
+  --color-lightest: #DDECF6;
+  --shadow: 0 14px 35px #184E6C;
+  --radius: 10px;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.topbar {
+    position: relative;
+    display: grid;
+    grid-template-columns: min-content 1fr min-content;
+    gap: 10px;
+    align-items: center;
+    padding: 8px 16px;
+    border: 2px solid var(--color-darkest) !important;
+    background: var(--color-lightest);
+    flex-shrink: 0;
+    overflow: hidden;
+    min-height: 48px;
+} 
+
+.topbar-left {
+    display: flex;
+    align-items: center;                    
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.topbar-left-text {
+    letter-spacing: 0.2px;
+}
+
+.topbar-center {
+    /* span the full grid so it is centered relative to the whole bar */
+    grid-column: 1 / -1;
+    justify-self: center;
+    align-self: center;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+
+    width: fit-content;
+    max-width: calc(100% - 160px); /* leave room for left/right items */
+    padding: 0 6px;
+    z-index: 2;
+} 
+
+@media (max-width: 700px) {
+    .topbar-center { max-width: calc(100% - 120px); }
+    .nav a { width: auto; padding: 0 10px; }
+}
+
+.logo {
+    width: 36px;
+    height: 36px;
+    border: 2px solid var(--color-darkest);
+    border-radius: 6px;
+    position: static;
+    flex: 0 0 auto;
+} 
+
+.nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+.nav a {
+    text-decoration: none;
+    color: var(--color-darkest);
+    font-weight: 700;
+    font-size: 13px;
+    line-height: 1;
+
+    width: 76px;
+    height: 28px;
+    border: 2px solid var(--color-darkest);
+    border-radius: 7px;
+    position: relative;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-lightest);
+}
