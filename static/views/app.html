@@ -1,48 +1,87 @@
 {{define "app"}}
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    
-    <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
-    <link rel="stylesheet" href="/static/css/app.css">
-    <link rel="stylesheet" href="/static/css/button.css">
-    <link rel="stylesheet" href="/static/css/topbar.css">
-    <link rel="stylesheet" href="/static/css/topbar.css">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title>Study Room</title>
-  </head>
 
-  <body>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/app.css">
+  <link rel="stylesheet" href="/static/css/button.css">
+  <link rel="stylesheet" href="/static/css/topbar.css">
+  <link rel="stylesheet" href="/static/css/topbar.css">
 
-    <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
-      <defs>
-        <filter id="goo">
-          <feGaussianBlur in="SourceGraphic" result="blur" stdDeviation="10"/>
-          <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 21 -7" result="goo"/>
-          <feBlend in2="goo" in="SourceGraphic" result="mix"/>
-        </filter>
-      </defs>
-    </svg>
+  <title>Study Room</title>
+</head>
 
-    <div class="frame">
-      <header class="topbar">
-        <div class="topbar-left">
-          <div class="logo"></div>
-          <strong class="topbar-left-text">Home</strong>
-        </div>
-        <nav class="nav">
-          <a href="/index" class="blob-btn">Landing</a>
-          <a href="/insights" class="blob-btn">Insights</a>
-          <a href="/settings" class="blob-btn">Settings</a>
-          <a href="/logout" class="blob-btn">Logout</a>
-        </nav>
-        <script src="/static/js/aotobtn.js"></script>
-      </header>
-    </div>
+<body>
+
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <defs>
+      <filter id="goo">
+        <feGaussianBlur in="SourceGraphic" result="blur" stdDeviation="10" />
+        <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 21 -7" result="goo" />
+        <feBlend in2="goo" in="SourceGraphic" result="mix" />
+      </filter>
+    </defs>
+  </svg>
+
+  <div class="frame">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="logo"></div>
+        <strong class="topbar-left-text">Home</strong>
+      </div>
+      <nav class="nav">
+        <a href="/index" class="blob-btn">
+          Landing
+          <span class="blob-btn__inner">
+            <span class="blob-btn__blobs">
+              <span class="blob-btn__blob"></span>
+              <span class="blob-btn__blob"></span>
+              <span class="blob-btn__blob"></span>
+              <span class="blob-btn__blob"></span>
+            </span>
+          </span>
+        </a>
+        <a href="/insights" class="blob-btn">
+          Insights
+          <span class="blob-btn__inner">
+            <span class="blob-btn__blobs">
+              <span class="blob-btn__blob"></span>
+              <span class="blob-btn__blob"></span>
+              <span class="blob-btn__blob"></span>
+              <span class="blob-btn__blob"></span>
+            </span>
+          </span>
+        </a>
+        <a href="/settings" class="blob-btn">
+          Settings
+          <span class="blob-btn__inner">
+            <span class="blob-btn__blobs">
+              <span class="blob-btn__blob"></span>
+              <span class="blob-btn__blob"></span>
+              <span class="blob-btn__blob"></span>
+              <span class="blob-btn__blob"></span>
+            </span>
+          </span>
+        </a>
+        <a href="/logout" class="blob-btn">
+          Logout
+          <span class="blob-btn__inner">
+            <span class="blob-btn__blobs">
+              <span class="blob-btn__blob"></span>
+              <span class="blob-btn__blob"></span>
+              <span class="blob-btn__blob"></span>
+              <span class="blob-btn__blob"></span>
+            </span>
+          </span>
+        </a>
+      </nav>
+      <script src="/static/js/aotobtn.js"></script>
+    </header>
 
     <main class="containerapp">
 
@@ -53,43 +92,45 @@
 
       <hr style="width: 100%; max-width: 600px;">
 
-      
+
       <div id="buttons">
         <button id="showDialog">Add Subject</button>
       </div>
       <div id="subjectsList">
         {{if .Subjects}}
-          {{range .Subjects}}
-            <div class="subject-item" data-id="{{.ID}}">
-              <h3>{{.Name}}</h3>
-            </div>
-          {{end}}
+        {{range .Subjects}}
+        <div class="subject-item" data-id="{{.ID}}">
+          <h3>{{.Name}}</h3>
+        </div>
+        {{end}}
         {{else}}
-          <p class="centered">no subjects yet :)</p>
+        <p class="centered">no subjects yet :)</p>
         {{end}}
       </div>
 
     </main>
+  </div>
 
-   
-    <dialog id="dialog">
-      <h2 class="centered">Add New Subject</h2>
-      <form id="subjectForm">
-        <label for="subjectName">Subject Name</label>
-        <input type="text" id="subjectName" name="name" required />
-        <div id="buttons">
-          <button type="button" id="cancelBtn">Cancel</button>
-          <button type="submit">Submit</button>
-        </div>
-      </form>
-    </dialog>
 
-    
-    <script type="module">
-      import { dialog, showBtn, cancelBtn, form, subjectsList } from "/static/js/app.js";
-    </script>
+  <dialog id="dialog">
+    <h2 class="centered">Add New Subject</h2>
+    <form id="subjectForm">
+      <label for="subjectName">Subject Name</label>
+      <input type="text" id="subjectName" name="name" required />
+      <div id="buttons">
+        <button type="button" id="cancelBtn">Cancel</button>
+        <button type="submit">Submit</button>
+      </div>
+    </form>
+  </dialog>
 
-    <script src="/static/js/date.js"></script>
-  </body>
+
+  <script type="module">
+    import { dialog, showBtn, cancelBtn, form, subjectsList } from "/static/js/app.js";
+  </script>
+
+  <script src="/static/js/date.js"></script>
+</body>
+
 </html>
 {{end}}

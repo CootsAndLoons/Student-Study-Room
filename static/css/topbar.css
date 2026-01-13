@@ -1,17 +1,17 @@
 :root {
-  --color-darkest: #184E6C;
-  --color-dark: #387EA2;
-  --color-medium: #5BA3C6;
-  --color-light: #9BCBE5;
-  --color-lightest: #DDECF6;
-  --shadow: 0 14px 35px #184E6C;
-  --radius: 10px;
+    --color-darkest: #184E6C;
+    --color-dark: #387EA2;
+    --color-medium: #5BA3C6;
+    --color-light: #9BCBE5;
+    --color-lightest: #DDECF6;
+    --shadow: 0 14px 35px #184E6C;
+    --radius: 10px;
 }
 
 * {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
 .topbar {
@@ -26,11 +26,11 @@
     flex-shrink: 0;
     overflow: hidden;
     min-height: 48px;
-} 
+}
 
 .topbar-left {
     display: flex;
-    align-items: center;                    
+    align-items: center;
     justify-content: space-between;
     gap: 12px;
 }
@@ -51,14 +51,21 @@
     gap: 6px;
 
     width: fit-content;
-    max-width: calc(100% - 160px); /* leave room for left/right items */
+    max-width: calc(100% - 160px);
+    /* leave room for left/right items */
     padding: 0 6px;
     z-index: 2;
-} 
+}
 
 @media (max-width: 700px) {
-    .topbar-center { max-width: calc(100% - 120px); }
-    .nav a { width: auto; padding: 0 10px; }
+    .topbar-center {
+        max-width: calc(100% - 120px);
+    }
+
+    .nav a {
+        width: auto;
+        padding: 0 10px;
+    }
 }
 
 .logo {
@@ -68,7 +75,7 @@
     border-radius: 6px;
     position: static;
     flex: 0 0 auto;
-} 
+}
 
 .nav {
     display: flex;
@@ -91,4 +98,8 @@
     align-items: center;
     justify-content: center;
     background: var(--color-lightest);
+}
+
+.nav a.blob-btn {
+    background: transparent;
 }
