@@ -104,3 +104,10 @@ input:focus {
   outline: none;
   border-color: var(--color-dark);
 }
+
+.date {
+  text-align: center;
+  color: var(--color-darkest);
+  background-color: var(--color-lightest);
+  
+}

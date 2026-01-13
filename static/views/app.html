@@ -22,6 +22,9 @@
     <script src="/static/js/aotobtn.js"></script>
 
 
+    <p class="date">Current Time:</p>
+    <div id="time" class="date"></div>
+
     <button id="showDialog">Add Subject</button>
     <div id="subjectsList">
       {{if .Subjects}} {{range .Subjects}}
@@ -142,6 +145,7 @@
         }
       });
     </script>
+  <script src="/static/js/date.js"></script>
   </body>
 </html>
 {{end}}
