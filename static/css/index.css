@@ -1,5 +1,3 @@
-/* Outer thick frame like your sketch */
-
 /* Canvas Background */
 #myCanvas {
     position: fixed;
@@ -11,155 +9,98 @@
     pointer-events: auto; /* Allow mouse interaction */
 }
 
-/* Ensure the frame is transparent enough or layered correctly */
-.frame {
-    /* If the frame has a background, it might cover the canvas. 
-       Assuming frame is just a container */
-    position: relative;
-    height: 100vh;
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    padding: 0px;
+}
+
+.container {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    min-height: 100vh;
+    border: 3px solid #000;
+    position: relative; /* Ensure it stays above canvas but allows canvas to be seen in gaps */
+}
+
+header {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    padding-top: 10px;
+    position: sticky;
+    top: 15px;
+    z-index: 1000;
+}
+
+header > * {
+    pointer-events: auto;
+    background-color: white;
+}
+
+.nav-left {
     display: flex;
-    flex-direction: column;
-    z-index: 1;
+    align-items: center;
+    gap: 30px;
+    border: 1px solid #000;
+    padding: 15px 20px;
+    border-radius: 25px;
 }
 
-/* Top bar */
-.topbar {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  gap: 14px;
-  align-items: center;
-
-  padding: 12px;
-  border: 3px solid var(--ink) !important;
-  background: rgba(255, 255, 255, 0.9); /* Slightly transparent to see particles? Or solid */
-  flex-shrink: 0;
+.nav-right {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    border: 1px solid #000;
+    padding: 15px 20px;
+    border-radius: 25px;
 }
 
-.topbar-left {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+.logo-box {
+    border: 0.5px solid #000;
+    padding: 10px 20px;
+    font-weight: bold;
+    border-radius: 10px;
 }
 
-.topbar-left-text {
-  letter-spacing: 0.2px;
+nav {
+    display: flex;
+    gap: 30px;
 }
 
-/* Left: logo placeholder with X */
-.logo {
-  width: 46px;
-  height: 46px;
-  border: 2px solid var(--ink);
-  border-radius: 6px;
-  position: relative;
-  flex: 0 0 auto;
+nav a {
+    text-decoration: none;
+    color: #000;
 }
 
-/* Center: nav boxes (X placeholders) */
-.nav {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
+main {
+    display: grid;
+    place-items: center;
+    padding: 40px;
 }
 
-.nav a {
-  text-decoration: none;
-  color: var(--ink);
-  font-weight: 700;
-  font-size: 13px;
-  line-height: 1;
-
-  width: 88px;
-  height: 34px;
-  border: 2px solid var(--ink);
-  border-radius: 7px;
-  position: relative;
-
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--paper);
-}
-
-/* Scrollable layer (matches “scrollable ↓” note) */
-.scroll-area {
-  position: relative;
-  /* Fill the main container */
-  height: 100%;
-  width: 100%;
-  /* make the inside scroll */
-  overflow-y: auto;
-  padding: 16px;
-  z-index: 1;
-}
-
-/* Hero white panel */
-.hero {
-  background: var(--paper);
-  border: 3px solid var(--ink);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  padding: 18px 18px 16px;
-}
-
-.hero h1 {
-  margin: 0 0 10px;
-  font-size: 34px;
-  letter-spacing: -0.5px;
-}
-
-.hero p {
-  margin: 0 0 10px;
-  max-width: 68ch;
-  font-size: 15px;
-  line-height: 1.5;
-}
-
-.hero .cta {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-top: 12px;
-}
-
-/* Content sections to emphasize scrolling */
-/* Updated to be semi-transparent with blur for glassmorphism over particles */
-.section {
-  margin-top: 16px;
-  border: 2px solid rgba(255, 255, 255, 0.5);
-  border-radius: var(--radius);
-  padding: 16px;
-  background: rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(5px);
-  color: rgba(0, 0, 0, 0.92);
-  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-}
-
-.section h2 {
-  margin: 0 0 8px;
-  font-size: 20px;
-}
-
-.section p {
-  margin: 0;
-  line-height: 1.5;
-  max-width: 80ch;
+.title-box {
+    border: 1px solid #000;
+    padding: 40px 150px;
+    text-align: center;
+    background: white;
 }
 
 footer {
-  margin-top: 16px;
-  border-top: 2px solid rgba(17, 17, 17, 0.5);
-  padding-top: 14px;
-  color: rgba(255, 255, 255, 0.9); /* Lighter text for dark background */
-  text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+    border-top: 1px solid #000;
+    padding: 40px;
+    line-height: 1.6;
+    border-radius: 10px;
+    background: white;
 }
 
-.component::before {
-  transform: rotate(45deg);
-}
-
-.component::after {
-  transform: rotate(-45deg);
+/* Override blob-btn styles for header compatibility if needed */
+.nav-right .blob-btn {
+    padding: 10px 30px; /* Slimmer for nav */
+    margin-bottom: 0;
 }
