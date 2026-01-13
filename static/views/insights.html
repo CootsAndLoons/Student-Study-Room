@@ -4,12 +4,704 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Insights - Student Study Room</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/button.css">
+    <link rel="stylesheet" href="/static/css/topbar.css">
+    <link rel="stylesheet" href="/static/css/settings.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+      .insights-section {
+        margin-bottom: 40px;
+      }
 
-    <title>Document</title>
+      .chart-container {
+        background: white;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 30px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      .heatmap-container {
+        background: white;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      #heatmap {
+        width: 100%;
+        display: flex;
+        gap: 5px;
+        overflow-x: auto;
+        padding: 10px 0;
+      }
+
+
+
+      .heatmap-day {
+        width: 28px;
+        height: 28px;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 9px;
+        font-weight: 600;
+        color: #333;
+      }
+
+      .heatmap-day:hover {
+        transform: scale(1.3);
+        z-index: 10;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+      }
+
+      .heatmap-day.level-0 {
+        background: #ebedf0;
+        color: #999;
+      }
+
+      .heatmap-day.level-1 {
+        background: #9dd6f5;
+        color: #333;
+      }
+
+      .heatmap-day.level-2 {
+        background: #4fa8d6;
+        color: #fff;
+      }
+
+      .heatmap-day.level-3 {
+        background: #2875a6;
+        color: #fff;
+      }
+
+      .heatmap-day.level-4 {
+        background: #184e6c;
+        color: #fff;
+      }
+
+      .heatmap-tooltip {
+        position: fixed;
+        background: #333;
+        color: white;
+        padding: 8px 12px;
+        border-radius: 6px;
+        font-size: 12px;
+        pointer-events: none;
+        display: none;
+        z-index: 1000;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      }
+
+      .heatmap-months {
+        display: none;
+      }
+
+      .heatmap-column {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        position: relative;
+      }
+
+      .month-label {
+        font-size: 13px;
+        color: #666;
+        font-weight: 600;
+        margin-bottom: 5px;
+        height: 30px;
+        text-align: left;
+      }
+
+      .heatmap-wrapper {
+        display: flex;
+        gap: 10px;
+      }
+
+      .heatmap-days-labels {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        font-size: 11px;
+        color: #666;
+        padding-top: 38px;
+      }
+
+      .heatmap-day-label {
+        height: 28px;
+        line-height: 28px;
+        text-align: right;
+        padding-right: 8px;
+      }
+
+      .stats-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+      }
+
+      .stat-card {
+        background: white;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        border-left: 4px solid #2875a6;
+        transition: transform 0.2s ease;
+      }
+
+      .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 4px 12px rgba(40, 117, 166, 0.3);
+      }
+
+      .stat-value {
+        font-size: 32px;
+        font-weight: 700;
+        color: #184E6C;
+        margin-bottom: 5px;
+      }
+
+      .stat-label {
+        font-size: 14px;
+        color: #666;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      .stat-comparison {
+        font-size: 12px;
+        margin-top: 8px;
+        font-weight: 600;
+      }
+
+      .stat-comparison.positive {
+        color: #2875a6;
+      }
+
+      .stat-comparison.negative {
+        color: #9dd6f5;
+      }
+
+      .stat-comparison.neutral {
+        color: #666;
+      }
+
+      .section-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: #2875a6;
+        margin-bottom: 15px;
+        border-bottom: 3px solid #4fa8d6;
+        padding-bottom: 8px;
+        display: inline-block;
+      }
+
+      h1 {
+        background: linear-gradient(135deg, #184e6c 0%, #4fa8d6 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .settings-container {
+        background: white;
+        border: 3px solid #111;
+        border-radius: 0;
+        padding: 50px;
+        max-width: 1200px;
+        width: 100%;
+        margin: 20px auto;
+        box-shadow: 0 14px 35px rgba(0, 0, 0, 0.12);
+      }
+    </style>
   </head>
   <body>
-    :) Good luck using the website because we don't have shit!msdfsds
+    <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+      <defs>
+        <filter id="goo">
+          <feGaussianBlur in="SourceGraphic" result="blur" stdDeviation="10"/>
+          <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 21 -7" result="goo"/>
+          <feBlend in2="goo" in="SourceGraphic" result="mix"/>
+        </filter>
+      </defs>
+    </svg>
+    <div class="frame">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="logo" aria-label="Logo"></div>
+          <strong class="topbar-left-text">Insights</strong>
+        </div>
+        <nav class="nav">
+          <a href="/index" class="blob-btn">Landing Page</a>
+          <a href="/app" class="blob-btn">Home</a>
+          <a href="/settings" class="blob-btn">Settings</a>
+          <a href="/logout" class="blob-btn">Logout</a>
+        </nav>
+        <script src="/static/js/aotobtn.js"></script>
+      </header>
+
+      <main class="main">
+        <div class="settings-container">
+          <h1>Study Insights</h1>
+          <div class="subtitle">Track your study progress and statistics</div>
+
+          <!-- Statistics Cards -->
+          <div class="stats-row">
+            <div class="stat-card">
+              <div class="stat-value" id="totalHours">0</div>
+              <div class="stat-label">Total Hours</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="thisWeek">0</div>
+              <div class="stat-label">This Week</div>
+              <div class="stat-comparison" id="weekComparison"></div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="avgDaily">0</div>
+              <div class="stat-label">Daily Average</div>
+              <div class="stat-comparison" id="avgComparison"></div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="currentStreak">0</div>
+              <div class="stat-label">Day Streak</div>
+              <div class="stat-comparison" id="streakMessage"></div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Study Time Graph -->
+          <div class="insights-section">
+            <div class="section-title">Weekly Study Time</div>
+            <div class="chart-container">
+              <canvas id="studyChart"></canvas>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Study Heatmap -->
+          <div class="insights-section">
+            <div class="section-title">Study Heatmap - Full Year</div>
+            <div class="heatmap-container">
+              <div class="heatmap-header">
+                <div class="heatmap-title">Daily Study Activity</div>
+                <div class="legend-container">
+                  <span style="font-weight: 600; margin-right: 10px;">Less</span>
+                  <div class="legend-box" style="background: #ebedf0;"></div>
+                  <div class="legend-box" style="background: #9be9a8;"></div>
+                  <div class="legend-box" style="background: #40c463;"></div>
+                  <div class="legend-box" style="background: #30a14e;"></div>
+                  <div class="legend-box" style="background: #216e39;"></div>
+                  <span style="font-weight: 600; margin-left: 5px;">More</span>
+                </div>
+              </div>
+              <div class="heatmap-months" id="heatmapMonths"></div>
+              <div class="heatmap-wrapper">
+                <div class="heatmap-days-labels">
+                  <div class="heatmap-day-label">Sun</div>
+                  <div class="heatmap-day-label">Mon</div>
+                  <div class="heatmap-day-label">Tue</div>
+                  <div class="heatmap-day-label">Wed</div>
+                  <div class="heatmap-day-label">Thu</div>
+                  <div class="heatmap-day-label">Fri</div>
+                  <div class="heatmap-day-label">Sat</div>
+                </div>
+                <div id="heatmap"></div>
+              </div>
+              <div class="heatmap-tooltip" id="heatmapTooltip"></div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      // Sample study data - replace with actual data from backend
+      const studyData = generateSampleData();
+
+      function generateSampleData() {
+        const data = {};
+        const today = new Date();
+        for (let i = 365; i >= 0; i--) {
+          const date = new Date(today);
+          date.setDate(date.getDate() - i);
+          const dateStr = date.toISOString().split('T')[0];
+          // 30% chance of no study, otherwise random study time between 0 and 8 hours
+          data[dateStr] = Math.random() < 0.3 ? 0 : Math.random() * 8;
+        }
+        return data;
+      }
+
+      // Initialize Chart
+      function initChart() {
+        const ctx = document.getElementById('studyChart').getContext('2d');
+        const labels = [];
+        const thisWeekData = [];
+        const lastWeekData = [];
+        const barColors = [];
+        
+        // Get last 7 days (this week) and previous 7 days (last week)
+        for (let i = 6; i >= 0; i--) {
+          const date = new Date();
+          date.setDate(date.getDate() - i);
+          const dateStr = date.toISOString().split('T')[0];
+          
+          const lastWeekDate = new Date();
+          lastWeekDate.setDate(lastWeekDate.getDate() - i - 7);
+          const lastWeekDateStr = lastWeekDate.toISOString().split('T')[0];
+          
+          labels.push(date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }));
+          
+          const thisWeekHours = (studyData[dateStr] || 0);
+          const lastWeekHours = (studyData[lastWeekDateStr] || 0);
+          
+          thisWeekData.push(thisWeekHours.toFixed(1));
+          lastWeekData.push(lastWeekHours.toFixed(1));
+          
+          // Color based on improvement
+          if (thisWeekHours > lastWeekHours) {
+            barColors.push('rgba(40, 117, 166, 0.8)'); // Darker blue for improvement
+          } else if (thisWeekHours < lastWeekHours) {
+            barColors.push('rgba(157, 214, 245, 0.8)'); // Light blue for decline
+          } else {
+            barColors.push('rgba(79, 168, 214, 0.8)'); // Medium blue for same
+          }
+        }
+
+        // Calculate differences for display
+        const differences = thisWeekData.map((val, idx) => {
+          const diff = parseFloat(val) - parseFloat(lastWeekData[idx]);
+          return diff;
+        });
+
+        new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: labels,
+            datasets: [{
+              label: 'Last Week',
+              data: lastWeekData,
+              backgroundColor: 'rgba(200, 200, 200, 0.4)',
+              borderColor: 'rgba(150, 150, 150, 0.8)',
+              borderWidth: 1,
+              borderRadius: 6,
+              barPercentage: 0.9,
+              categoryPercentage: 0.8,
+            }, {
+              label: 'This Week',
+              data: thisWeekData,
+              backgroundColor: barColors,
+              borderColor: barColors.map(color => color.replace('0.8', '1')),
+              borderWidth: 2,
+              borderRadius: 6,
+              barPercentage: 0.9,
+              categoryPercentage: 0.8,
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+              legend: {
+                display: true,
+                position: 'top',
+                labels: {
+                  usePointStyle: true,
+                  padding: 15
+                }
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: {
+                  callback: function(value) {
+                    return value + 'h';
+                  }
+                }
+              }
+            }
+          },
+          plugins: [{
+            afterDatasetsDraw: function(chart) {
+              const ctx = chart.ctx;
+              chart.data.datasets.forEach((dataset, datasetIndex) => {
+                if (datasetIndex === 1) { // Only for "This Week" dataset
+                  const meta = chart.getDatasetMeta(datasetIndex);
+                  meta.data.forEach((bar, index) => {
+                    const diff = differences[index];
+                    if (diff !== 0) {
+                      const text = (diff > 0 ? '+' : '') + diff.toFixed(1) + 'h';
+                      
+                      // Set color based on difference
+                      if (diff > 0) {
+                        ctx.fillStyle = '#2875a6'; // Dark blue for positive
+                      } else {
+                        ctx.fillStyle = '#9dd6f5'; // Light blue for negative
+                      }
+                      
+                      ctx.font = 'bold 11px Arial';
+                      ctx.textAlign = 'center';
+                      ctx.textBaseline = 'bottom';
+                      
+                      const x = bar.x;
+                      const y = bar.y - 5;
+                      
+                      ctx.fillText(text, x, y);
+                    }
+                  });
+                }
+              });
+            }
+          }]
+        });
+      }
+
+      // Initialize Heatmap (GitHub style)
+      function initHeatmap() {
+        const heatmap = document.getElementById('heatmap');
+        const tooltip = document.getElementById('heatmapTooltip');
+        const monthsContainer = document.getElementById('heatmapMonths');
+        const today = new Date();
+        
+        // Calculate start date (365 days ago)
+        const startDate = new Date(today);
+        startDate.setDate(startDate.getDate() - 365);
+        
+        const endDate = new Date(today);
+        
+        // Group days by month and week within month
+        const monthsData = {};
+        let currentDate = new Date(startDate);
+        
+        while (currentDate <= endDate) {
+          const monthYear = currentDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+          const monthKey = currentDate.toLocaleDateString('en-US', { month: 'short' });
+          
+          if (!monthsData[monthYear]) {
+            monthsData[monthYear] = {
+              monthKey: monthKey,
+              weeks: []
+            };
+          }
+          
+          const dateStr = currentDate.toISOString().split('T')[0];
+          const hours = studyData[dateStr] || 0;
+          const dateObj = new Date(currentDate);
+          const dayOfWeek = dateObj.getDay();
+          
+          // Find or create week for this day
+          const weekOfMonth = Math.floor((dateObj.getDate() - 1 + new Date(dateObj.getFullYear(), dateObj.getMonth(), 1).getDay()) / 7);
+          
+          if (!monthsData[monthYear].weeks[weekOfMonth]) {
+            monthsData[monthYear].weeks[weekOfMonth] = new Array(7).fill(null);
+          }
+          
+          monthsData[monthYear].weeks[weekOfMonth][dayOfWeek] = {
+            dateObj: dateObj,
+            dateStr: dateStr,
+            hours: hours
+          };
+          
+          currentDate.setDate(currentDate.getDate() + 1);
+        }
+        
+        // Convert to array and reverse for display (newest first)
+        const monthsArray = Object.entries(monthsData).reverse();
+        
+        // Render each month
+        monthsArray.forEach(([monthYear, monthData]) => {
+          // Add month label
+          const monthLabelCol = document.createElement('div');
+          monthLabelCol.className = 'heatmap-column';
+          monthLabelCol.style.marginLeft = '15px';
+          
+          const monthLabel = document.createElement('div');
+          monthLabel.className = 'month-label';
+          monthLabel.textContent = monthData.monthKey;
+          monthLabelCol.appendChild(monthLabel);
+          
+          // Add empty day placeholders for spacing
+          for (let i = 0; i < 7; i++) {
+            const emptyDay = document.createElement('div');
+            emptyDay.style.height = '28px';
+            monthLabelCol.appendChild(emptyDay);
+          }
+          
+          heatmap.appendChild(monthLabelCol);
+          
+          // Render weeks for this month
+          monthData.weeks.forEach((week, weekIndex) => {
+            const column = document.createElement('div');
+            column.className = 'heatmap-column';
+            
+            // Empty space for alignment with month label
+            const emptyLabel = document.createElement('div');
+            emptyLabel.className = 'month-label';
+            column.appendChild(emptyLabel);
+            
+            // Add 7 days to column
+            for (let dayIndex = 0; dayIndex < 7; dayIndex++) {
+              const day = week[dayIndex];
+              
+              if (day) {
+                const dayDiv = document.createElement('div');
+                dayDiv.className = 'heatmap-day';
+                
+                // Add day number
+                dayDiv.textContent = day.dateObj.getDate();
+                
+                // Determine color level
+                let level = 0;
+                if (day.hours === 0) level = 0;
+                else if (day.hours < 2) level = 1;
+                else if (day.hours < 4) level = 2;
+                else if (day.hours < 6) level = 3;
+                else level = 4;
+                
+                dayDiv.classList.add(`level-${level}`);
+                
+                // Add hover tooltip
+                dayDiv.addEventListener('mouseenter', (e) => {
+                  const formattedDate = day.dateObj.toLocaleDateString('en-US', { 
+                    weekday: 'short',
+                    month: 'short', 
+                    day: 'numeric',
+                    year: 'numeric'
+                  });
+                  tooltip.textContent = `${formattedDate}: ${day.hours.toFixed(1)} hours`;
+                  tooltip.style.display = 'block';
+                });
+                
+                dayDiv.addEventListener('mousemove', (e) => {
+                  tooltip.style.left = (e.clientX + 10) + 'px';
+                  tooltip.style.top = (e.clientY - 30) + 'px';
+                });
+                
+                dayDiv.addEventListener('mouseleave', () => {
+                  tooltip.style.display = 'none';
+                });
+                
+                column.appendChild(dayDiv);
+              } else {
+                // Empty cell
+                const emptyDiv = document.createElement('div');
+                emptyDiv.style.width = '28px';
+                emptyDiv.style.height = '28px';
+                column.appendChild(emptyDiv);
+              }
+            }
+            
+            heatmap.appendChild(column);
+          });
+        });
+      }
+
+      // Calculate statistics
+      function calculateStats() {
+        const values = Object.values(studyData);
+        const total = values.reduce((sum, val) => sum + val, 0);
+        
+        // This week (last 7 days)
+        const thisWeek = [];
+        for (let i = 6; i >= 0; i--) {
+          const date = new Date();
+          date.setDate(date.getDate() - i);
+          const dateStr = date.toISOString().split('T')[0];
+          thisWeek.push(studyData[dateStr] || 0);
+        }
+        const thisWeekTotal = thisWeek.reduce((sum, val) => sum + val, 0);
+        
+        // Previous week (7-13 days ago)
+        const previousWeek = [];
+        for (let i = 13; i >= 7; i--) {
+          const date = new Date();
+          date.setDate(date.getDate() - i);
+          const dateStr = date.toISOString().split('T')[0];
+          previousWeek.push(studyData[dateStr] || 0);
+        }
+        const previousWeekTotal = previousWeek.reduce((sum, val) => sum + val, 0);
+        
+        // Calculate week difference
+        const weekDifference = thisWeekTotal - previousWeekTotal;
+        
+        // Daily average (last 7 days)
+        const avgLast7 = thisWeekTotal / 7;
+        
+        // Daily average (previous 7 days)
+        const avgPrevious7 = previousWeekTotal / 7;
+        
+        // Calculate average difference
+        const avgDifference = avgLast7 - avgPrevious7;
+        
+        // Streak (randomized 0-9 for demo)
+        let streak = Math.floor(Math.random() * 10);
+        
+        document.getElementById('totalHours').textContent = total.toFixed(0);
+        document.getElementById('thisWeek').textContent = thisWeekTotal.toFixed(1) + 'h';
+        document.getElementById('avgDaily').textContent = avgLast7.toFixed(1) + 'h';
+        document.getElementById('currentStreak').textContent = streak;
+        
+        // Display week comparison
+        const comparisonEl = document.getElementById('weekComparison');
+        if (weekDifference > 0) {
+          comparisonEl.textContent = `+${weekDifference.toFixed(1)}h vs last week`;
+          comparisonEl.className = 'stat-comparison positive';
+        } else if (weekDifference < 0) {
+          comparisonEl.textContent = `${weekDifference.toFixed(1)}h vs last week`;
+          comparisonEl.className = 'stat-comparison negative';
+        } else {
+          comparisonEl.textContent = 'Same as last week';
+          comparisonEl.className = 'stat-comparison neutral';
+        }
+        
+        // Display daily average comparison
+        const avgComparisonEl = document.getElementById('avgComparison');
+        if (avgDifference > 0) {
+          avgComparisonEl.textContent = `+${avgDifference.toFixed(1)}h than prev 7 days`;
+          avgComparisonEl.className = 'stat-comparison positive';
+        } else if (avgDifference < 0) {
+          avgComparisonEl.textContent = `${avgDifference.toFixed(1)}h than prev 7 days`;
+          avgComparisonEl.className = 'stat-comparison negative';
+        } else {
+          avgComparisonEl.textContent = 'Same as prev 7 days';
+          avgComparisonEl.className = 'stat-comparison neutral';
+        }
+        
+        // Display streak message
+        const streakMessageEl = document.getElementById('streakMessage');
+        if (streak === 0) {
+          streakMessageEl.textContent = 'Start your streak today!';
+          streakMessageEl.className = 'stat-comparison neutral';
+        } else if (streak >= 1 && streak <= 3) {
+          streakMessageEl.textContent = 'Keep it up! 🔥';
+          streakMessageEl.className = 'stat-comparison positive';
+        } else if (streak >= 4 && streak <= 6) {
+          streakMessageEl.textContent = 'You\'re on fire! 🚀';
+          streakMessageEl.className = 'stat-comparison positive';
+        } else if (streak >= 7) {
+          streakMessageEl.textContent = 'Amazing consistency! ⭐';
+          streakMessageEl.className = 'stat-comparison positive';
+        }
+      }
+
+      // Initialize everything on page load
+      window.addEventListener('DOMContentLoaded', () => {
+        calculateStats();
+        initChart();
+        initHeatmap();
+      });
+    </script>
   </body>
 </html>
 {{end}}
