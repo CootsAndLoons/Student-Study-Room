@@ -1,83 +1,169 @@
+(() => {
+  let ws = null;
+  const myTimerEl = document.getElementById("myTimer");
+  const resumeBtn = document.getElementById("resumeBtn");
+  const pauseBtn = document.getElementById("pauseBtn");
+  const usersListEl = document.getElementById("usersList");
+  const statusEl = document.getElementById("connectionStatus");
 
-// Logic adapted from stopwatch.js
-const startButton = document.getElementById("start");
-const stopButton = document.getElementById("stop");
-const resetButton = document.getElementById("reset");
+  let myTimer = 0;
+  let myInterval = null;
+  let isStudying = false;
+  let currentUserId = null; // Will be set from user_list message
 
-const hrSpan = document.getElementById("hr");
-const minSpan = document.getElementById("min");
-const secSpan = document.getElementById("sec");
-// const countSpan = document.getElementById("count"); // Optional if we want ms
+  function dial() {
+    const conn = new WebSocket(
+      `ws://${location.host}/studyroom/${COURSE_NAME}/subscribe`
+    );
 
-let hour = 0;
-let minute = 0;
-let second = 0;
-let count = 0;
-let timer = null;
+    conn.addEventListener("close", (ev) => {
+      console.log(
+        `WebSocket Disconnected code: ${ev.code}, reason: ${ev.reason}`
+      );
+      statusEl.textContent = "Disconnected";
+      statusEl.style.color = "red";
 
-if (startButton) {
-  startButton.addEventListener('click', function () {
-      if (!timer) {
-          timer = setInterval(stopWatch, 10);
+      if (ev.code !== 1001) {
+        console.log("Reconnecting in 1s");
+        setTimeout(dial, 1000);
       }
-  });
-}
+    });
 
-if (stopButton) {
-  stopButton.addEventListener('click', function () {
-      if (timer) {
-          clearInterval(timer);
-          timer = null;
+    conn.addEventListener("open", (ev) => {
+      console.log(`WebSocket connected for course: ${COURSE_NAME}`);
+      statusEl.textContent = "Connected";
+      statusEl.style.color = "green";
+      ws = conn;
+    });
+
+    conn.addEventListener("message", (ev) => {
+      try {
+        const message = JSON.parse(ev.data);
+        handleMessage(message);
+      } catch (err) {
+        console.error("Error parsing message:", err);
       }
-  });
-}
+    });
 
-if (resetButton) {
-  resetButton.addEventListener('click', function () {
-      if (timer) {
-          clearInterval(timer);
-          timer = null;
-      }
-      hour = 0;
-      minute = 0;
-      second = 0;
-      count = 0;
-      
-      updateDisplay();
-  });
-}
+    conn.addEventListener("error", (ev) => {
+      console.error("WebSocket error:", ev);
+      statusEl.textContent = "Error";
+      statusEl.style.color = "red";
+    });
+  }
 
-function updateDisplay() {
-  if(hrSpan) hrSpan.textContent = pad(hour);
-  if(minSpan) minSpan.textContent = pad(minute);
-  if(secSpan) secSpan.textContent = pad(second);
-  // if(countSpan) countSpan.textContent = pad(count);
-}
+  function handleMessage(message) {
+    console.log("Received message:", message);
 
-function stopWatch() {
-    count++;
+    switch (message.type) {
+      case "user_list":
+        renderUsers(message.data);
+        break;
+      case "user_joined":
+        addUser(message.data);
+        break;
+      case "user_left":
+        removeUser(message.data.userId);
+        break;
+      default:
+        console.warn("Unknown message type:", message.type);
+    }
+  }
 
-    if (count == 100) {
-        second++;
-        count = 0;
+  function formatTime(seconds) {
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    const s = seconds % 60;
+    return `${String(h).padStart(2, "0")}:${String(m).padStart(
+      2,
+      "0"
+    )}:${String(s).padStart(2, "0")}`;
+  }
+
+  function renderUsers(users) {
+    const userCountEl = document.getElementById("userCount");
+
+    if (!users || users.length === 0) {
+      userCountEl.textContent = "0";
+      usersListEl.innerHTML = `<p>No one is studying yet.</p>`;
+      return;
     }
 
-    if (second == 60) {
-        minute++;
-        second = 0;
+    userCountEl.textContent = users.length;
+    usersListEl.innerHTML = users.map((user) => createUserCard(user)).join("");
+  }
+
+  function createUserCard(user) {
+    // Determine if this is the current user (first user in list is usually "you")
+    const isMe = currentUserId === user.userId;
+
+    return `
+      <div data-user-id="${
+        user.userId
+      }" style="padding: 10px; border-bottom: 1px solid #ccc;">
+        <div style="font-weight: bold;">${user.userName}${
+      isMe ? " (You)" : ""
+    }</div>
+        <div style="color: #666; font-size: 0.9em;">Studying</div>
+      </div>
+    `;
+  }
+
+  function addUser(user) {
+    const existingCard = document.querySelector(
+      `[data-user-id="${user.userId}"]`
+    );
+    if (existingCard) {
+      return; // User already in list
     }
 
-    if (minute == 60) {
-        hour++;
-        minute = 0;
+    const emptyState = usersListEl.querySelector("p");
+    if (emptyState) emptyState.remove();
+
+    usersListEl.insertAdjacentHTML("beforeend", createUserCard(user));
+
+    const allUsers = usersListEl.querySelectorAll("[data-user-id]");
+    document.getElementById("userCount").textContent = allUsers.length;
+  }
+
+  function removeUser(userId) {
+    const card = document.querySelector(`[data-user-id="${userId}"]`);
+    if (card) card.remove();
+
+    const allUsers = usersListEl.querySelectorAll("[data-user-id]");
+    if (allUsers.length === 0) {
+      renderUsers([]);
+    } else {
+      document.getElementById("userCount").textContent = allUsers.length;
     }
+  }
 
-    updateDisplay();
-}
+  function startStudying() {
+    isStudying = true;
+    resumeBtn.style.display = "none";
+    pauseBtn.style.display = "inline-block";
 
-function pad(unit) {
-    return unit < 10 ? "0" + unit : unit;
-}
+    myInterval = setInterval(() => {
+      myTimer++;
+      myTimerEl.textContent = formatTime(myTimer);
+    }, 1000);
+  }
 
-// Auto-start or other logic can go here
-// TODO: Add WebSocket logic here to sync with server if needed
+  function pauseStudying() {
+    isStudying = false;
+    resumeBtn.style.display = "inline-block";
+    pauseBtn.style.display = "none";
+
+    if (myInterval) {
+      clearInterval(myInterval);
+      myInterval = null;
+    }
+  }
+
+  resumeBtn.addEventListener("click", startStudying);
+  pauseBtn.addEventListener("click", pauseStudying);
+
+  // Start everything
+  dial();
+  startStudying();
+})();
