@@ -11,26 +11,43 @@
     <link rel="stylesheet" href="/static/css/app.css">
     <link rel="stylesheet" href="/static/css/button.css">
     <link rel="stylesheet" href="/static/css/topbar.css">
+    <link rel="stylesheet" href="/static/css/topbar.css">
 
     <title>Study Room</title>
   </head>
 
   <body>
 
-    
-    <nav>
-      <a href="/insights" class="blob-btn">Insights</a>
-      <a href="/settings" class="blob-btn">Settings</a>
-      <a href="/logout" class="blob-btn">Logout</a>
-    </nav>
+    <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+      <defs>
+        <filter id="goo">
+          <feGaussianBlur in="SourceGraphic" result="blur" stdDeviation="10"/>
+          <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 21 -7" result="goo"/>
+          <feBlend in2="goo" in="SourceGraphic" result="mix"/>
+        </filter>
+      </defs>
+    </svg>
 
-    <script src="/static/js/aotobtn.js"></script>
+    <div class="frame">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="logo"></div>
+          <strong class="topbar-left-text">Home</strong>
+        </div>
+        <nav class="nav">
+          <a href="/index" class="blob-btn">Landing</a>
+          <a href="/insights" class="blob-btn">Insights</a>
+          <a href="/settings" class="blob-btn">Settings</a>
+          <a href="/logout" class="blob-btn">Logout</a>
+        </nav>
+        <script src="/static/js/aotobtn.js"></script>
+      </header>
+    </div>
 
-    
     <main class="containerapp">
 
       <div class="centered">
-        <strong>Current Time:</strong>
+        <strong>Current Time and Date:</strong>
         <span id="current-time" data-time></span>
       </div>
 
@@ -61,8 +78,8 @@
         <label for="subjectName">Subject Name</label>
         <input type="text" id="subjectName" name="name" required />
         <div id="buttons">
-          <button type="button" id="cancelBtn" class="blob-btn">Cancel</button>
-          <button type="submit" class="blob-btn">Submit</button>
+          <button type="button" id="cancelBtn">Cancel</button>
+          <button type="submit">Submit</button>
         </div>
       </form>
     </dialog>

@@ -21,31 +21,6 @@ body {
   flex-direction: column;
 }
 
-
-nav {
-  background-color: var(--color-dark);
-  padding: 1rem 1.5rem;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
-nav a {
-  color: white;
-  text-decoration: none;
-  font-weight: 600;
-  transition: color 0.2s ease;
-}
-
-nav a:hover {
-  color: var(--color-light);
-}
-
-nav a:last-child {
-  margin-left: auto;
-}
-
-
 .containerapp {
   flex: 1;
   width: 100%;
@@ -126,7 +101,7 @@ dialog {
 
 
 dialog::backdrop {
-  background-color: var(--color-darkest);
+  background-color: var(--color-lightest);
 }
 
 
