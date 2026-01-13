@@ -12,6 +12,15 @@ body {
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   margin: 0;
   padding: 0;
+  min-height: 100vh;
+}
+
+.container {
+  min-height: calc(100vh - 60px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
 }
 
 nav {
@@ -44,7 +53,8 @@ button {
   cursor: pointer;
   font-size: 1rem;
   margin: 1rem;
-  position: absolute;
+  position: static;
+  display: inline-block;
 }
 
 button:hover {
@@ -112,4 +122,18 @@ input:focus {
 
 .centered {
   text-align: center;
+}
+
+#buttons {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  width: 100%;
+}
+
+#buttons .btn {
+  margin: 0 0.75rem !important;
+  position: static !important;
+  display: inline-block;
 }

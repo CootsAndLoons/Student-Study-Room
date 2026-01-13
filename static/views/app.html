@@ -27,16 +27,18 @@
     </div>
     <hr>
 
-    <div class="center"></div>
-      <button id="showDialog" class="button">Add Subject</button>
-      <div id="subjectsList">
-        {{if .Subjects}} {{range .Subjects}}
-        <div class="subject-item" data-id="{{.ID}}">
-          <h3>{{.Name}}</h3>
-      </div>
-        {{end}} {{else}}
-        <p>no subjects yet :)</p>
-        {{end}}
+    <div class="container">
+       <div id="buttons">
+        <button id="showDialog" class="button">Add Subject</button>
+        <div id="subjectsList">
+          {{if .Subjects}} {{range .Subjects}}
+          <div class="subject-item" data-id="{{.ID}}">
+            <h3>{{.Name}}</h3>
+        </div>
+          {{end}} {{else}}
+          <p>no subjects yet :)</p>
+          {{end}}
+        </div>
       </div>
     </div>
 
