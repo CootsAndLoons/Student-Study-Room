@@ -21,20 +21,25 @@
     </nav>
     <script src="/static/js/aotobtn.js"></script>
 
-
-    <p class="date">Current Time:</p>
-    <div id="time" class="date"></div>
-
-    <button id="showDialog">Add Subject</button>
-    <div id="subjectsList">
-      {{if .Subjects}} {{range .Subjects}}
-      <div class="subject-item" data-id="{{.ID}}">
-        <h3>{{.Name}}</h3>
-      </div>
-      {{end}} {{else}}
-      <p>no subjects yet :)</p>
-      {{end}}
+    <hr>
+    <div style="text-align: center;">Current Time:
+      <span id="current-time" data-time></span>
     </div>
+    <hr>
+
+    <div class="center"></div>
+      <button id="showDialog" class="button">Add Subject</button>
+      <div id="subjectsList">
+        {{if .Subjects}} {{range .Subjects}}
+        <div class="subject-item" data-id="{{.ID}}">
+          <h3>{{.Name}}</h3>
+      </div>
+        {{end}} {{else}}
+        <p>no subjects yet :)</p>
+        {{end}}
+      </div>
+    </div>
+
 
     <div class="container">
         <h1>You have studied for:</h1>
@@ -74,7 +79,6 @@
       </form>
     </dialog>
 
-    <!--bullshit-->
 
     <script type="module">
       import { stopWatch, pad } from "/static/js/stopwatch.js";

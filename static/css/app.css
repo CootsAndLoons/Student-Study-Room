@@ -44,6 +44,7 @@ button {
   cursor: pointer;
   font-size: 1rem;
   margin: 1rem;
+  position: absolute;
 }
 
 button:hover {
@@ -55,6 +56,7 @@ button:hover {
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: 1rem;
   padding: 1rem;
+  text-align: center;
 }
 
 .subject-item {
@@ -64,16 +66,19 @@ button:hover {
   padding: 1rem;
   box-shadow: 0 2px 4px rgba(0,0,0,0.1);
   transition: transform 0.2s;
+  text-align: center;
 }
 
 .subject-item:hover {
   transform: translateY(-2px);
   border-color: var(--color-dark);
+  text-align: center;
 }
 
 .subject-item h3 {
   margin-top: 0;
   color: var(--color-darkest);
+  text-align: center;
 }
 
 dialog {
@@ -105,9 +110,6 @@ input:focus {
   border-color: var(--color-dark);
 }
 
-.date {
+.centered {
   text-align: center;
-  color: var(--color-darkest);
-  background-color: var(--color-lightest);
-  
 }
