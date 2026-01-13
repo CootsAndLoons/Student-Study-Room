@@ -12,6 +12,10 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
+      * {
+        font-family: "Open Sans", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      }
+
       .insights-section {
         margin-bottom: 40px;
       }
@@ -154,13 +158,14 @@
         padding: 20px;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
         text-align: center;
-        border-left: 4px solid #2875a6;
-        transition: transform 0.2s ease;
+        border: 2px solid rgba(40, 117, 166, 0.3);
+        transition: transform 0.2s ease, border-color 0.3s ease;
       }
 
       .stat-card:hover {
         transform: translateY(-5px);
         box-shadow: 0 4px 12px rgba(40, 117, 166, 0.3);
+        border-color: rgba(40, 117, 166, 0.6);
       }
 
       .stat-value {
@@ -206,10 +211,29 @@
       }
 
       h1 {
-        background: linear-gradient(135deg, #184e6c 0%, #4fa8d6 100%);
+        font-size: 48px;
+        font-weight: 800;
+        background: linear-gradient(135deg, #184e6c 0%, #2875a6 50%, #4fa8d6 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         background-clip: text;
+        text-align: center;
+        margin-top: 0;
+        margin-bottom: 30px;
+        letter-spacing: -1px;
+        text-transform: uppercase;
+        position: relative;
+        animation: shimmer 3s ease-in-out infinite;
+        background-size: 200% auto;
+      }
+
+      @keyframes shimmer {
+        0%, 100% {
+          background-position: 0% center;
+        }
+        50% {
+          background-position: 100% center;
+        }
       }
 
       .settings-container {
@@ -251,14 +275,14 @@
 
       <main class="main">
         <div class="settings-container">
-          <h1>Study Insights</h1>
-          <div class="subtitle">Track your study progress and statistics</div>
+          <h1>Insights</h1>
 
           <!-- Statistics Cards -->
           <div class="stats-row">
             <div class="stat-card">
               <div class="stat-value" id="totalHours">0</div>
               <div class="stat-label">Total Hours</div>
+              <div class="stat-comparison neutral">For the year</div>
             </div>
             <div class="stat-card">
               <div class="stat-value" id="thisWeek">0</div>
@@ -655,10 +679,10 @@
         // Display week comparison
         const comparisonEl = document.getElementById('weekComparison');
         if (weekDifference > 0) {
-          comparisonEl.textContent = `+${weekDifference.toFixed(1)}h vs last week`;
+          comparisonEl.textContent = `+${weekDifference.toFixed(1)}h than last week`;
           comparisonEl.className = 'stat-comparison positive';
         } else if (weekDifference < 0) {
-          comparisonEl.textContent = `${weekDifference.toFixed(1)}h vs last week`;
+          comparisonEl.textContent = `${weekDifference.toFixed(1)}h than last week`;
           comparisonEl.className = 'stat-comparison negative';
         } else {
           comparisonEl.textContent = 'Same as last week';
