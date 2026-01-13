@@ -32,6 +32,9 @@ func main() {
 	if err != nil {
 		logger.Error("Problem initializing the factory", err)
 	}
+
+	cs := controllers.NewTimerServer()
+
 	http.HandleFunc("GET /", handlerFactory.ShowLandingHandler)
 
 	http.HandleFunc("GET /signup", handlerFactory.ShowSignupHandler)
@@ -42,6 +45,12 @@ func main() {
 
 	http.HandleFunc("GET /app", handlerFactory.Authenticate(handlerFactory.ShowAppHandler))
 	http.HandleFunc("POST /app", handlerFactory.Authenticate(handlerFactory.AddSubject))
+
+	// Course-based study room routes
+	// WebSocket subscribe needs authentication
+	http.HandleFunc("GET /studyroom/{course}/subscribe", handlerFactory.Authenticate(cs.SubscribeHandler))
+	// Study room page
+	http.HandleFunc("GET /studyroom/{course}", handlerFactory.Authenticate(handlerFactory.ShowStudyRoomHandler))
 
 	http.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 

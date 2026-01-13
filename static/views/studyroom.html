@@ -1,0 +1,38 @@
+{{define "studyroom"}}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Study Room - {{.SubjectName}}</title>
+  </head>
+  <body>
+    <header>
+      <a href="/app">← Back</a>
+      <h1>{{.SubjectName}}</h1>
+      <span id="connectionStatus">Connecting...</span>
+    </header>
+
+    <div class="my-timer-section">
+      <h2>Focusing</h2>
+      <div id="myTimer">0:00:00</div>
+      <button id="resumeBtn" style="display: none">Resume</button>
+      <button id="pauseBtn">Pause</button>
+    </div>
+
+    <div class="users-section">
+      <h3>{{.SubjectName}}</h3>
+      <p><span id="userCount">0</span> members Studying</p>
+
+      <div id="usersList">
+        <p>No one is studying yet.</p>
+      </div>
+    </div>
+    <script>
+      // Inline script to properly render Course template variable
+      const COURSE_NAME = "{{.Course}}";
+    </script>
+    <script src="/static/js/studyroom.js"></script>
+  </body>
+</html>
+{{end}}
