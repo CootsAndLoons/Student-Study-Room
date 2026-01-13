@@ -26,6 +26,11 @@
         padding: 20px;
         margin-bottom: 30px;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        max-height: 300px;
+      }
+
+      #studyChart {
+        max-height: 260px;
       }
 
       .heatmap-container {
@@ -36,64 +41,45 @@
       }
 
       #heatmap {
-        width: 100%;
-        display: flex;
-        gap: 5px;
+        display: grid;
+        grid-auto-flow: column;
+        grid-template-rows: repeat(7, 15px);
+        gap: 3px;
         overflow-x: auto;
         padding: 10px 0;
       }
 
-
-
       .heatmap-day {
-        width: 28px;
-        height: 28px;
-        border-radius: 4px;
+        width: 15px;
+        height: 15px;
+        border-radius: 2px;
         cursor: pointer;
-        transition: all 0.2s ease;
-        position: relative;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 9px;
-        font-weight: 600;
-        color: #333;
-      }
-
-      .heatmap-day:hover {
-        transform: scale(1.3);
-        z-index: 10;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(27, 31, 35, 0.06);
       }
 
       .heatmap-day.level-0 {
         background: #ebedf0;
-        color: #999;
       }
 
       .heatmap-day.level-1 {
         background: #9dd6f5;
-        color: #333;
       }
 
       .heatmap-day.level-2 {
         background: #4fa8d6;
-        color: #fff;
       }
 
       .heatmap-day.level-3 {
         background: #2875a6;
-        color: #fff;
       }
 
       .heatmap-day.level-4 {
         background: #184e6c;
-        color: #fff;
       }
 
       .heatmap-tooltip {
         position: fixed;
-        background: #333;
+        background: #24292e;
         color: white;
         padding: 8px 12px;
         border-radius: 6px;
@@ -104,45 +90,32 @@
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
       }
 
-      .heatmap-months {
-        display: none;
-      }
-
-      .heatmap-column {
+      .heatmap-header {
         display: flex;
-        flex-direction: column;
-        gap: 5px;
-        position: relative;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
       }
 
-      .month-label {
-        font-size: 13px;
-        color: #666;
+      .heatmap-title {
+        font-size: 14px;
         font-weight: 600;
-        margin-bottom: 5px;
-        height: 30px;
-        text-align: left;
+        color: #24292e;
       }
 
-      .heatmap-wrapper {
+      .legend-container {
         display: flex;
-        gap: 10px;
-      }
-
-      .heatmap-days-labels {
-        display: flex;
-        flex-direction: column;
-        gap: 5px;
+        align-items: center;
+        gap: 3px;
         font-size: 11px;
-        color: #666;
-        padding-top: 38px;
+        color: #586069;
       }
 
-      .heatmap-day-label {
-        height: 28px;
-        line-height: 28px;
-        text-align: right;
-        padding-right: 8px;
+      .legend-box {
+        width: 15px;
+        height: 15px;
+        border-radius: 2px;
+        border: 1px solid rgba(27, 31, 35, 0.06);
       }
 
       .stats-row {
@@ -320,28 +293,16 @@
               <div class="heatmap-header">
                 <div class="heatmap-title">Daily Study Activity</div>
                 <div class="legend-container">
-                  <span style="font-weight: 600; margin-right: 10px;">Less</span>
+                  <span style="font-weight: 600; margin-right: 8px;">Less</span>
                   <div class="legend-box" style="background: #ebedf0;"></div>
-                  <div class="legend-box" style="background: #9be9a8;"></div>
-                  <div class="legend-box" style="background: #40c463;"></div>
-                  <div class="legend-box" style="background: #30a14e;"></div>
-                  <div class="legend-box" style="background: #216e39;"></div>
-                  <span style="font-weight: 600; margin-left: 5px;">More</span>
+                  <div class="legend-box" style="background: #9dd6f5;"></div>
+                  <div class="legend-box" style="background: #4fa8d6;"></div>
+                  <div class="legend-box" style="background: #2875a6;"></div>
+                  <div class="legend-box" style="background: #184e6c;"></div>
+                  <span style="font-weight: 600; margin-left: 8px;">More</span>
                 </div>
               </div>
-              <div class="heatmap-months" id="heatmapMonths"></div>
-              <div class="heatmap-wrapper">
-                <div class="heatmap-days-labels">
-                  <div class="heatmap-day-label">Sun</div>
-                  <div class="heatmap-day-label">Mon</div>
-                  <div class="heatmap-day-label">Tue</div>
-                  <div class="heatmap-day-label">Wed</div>
-                  <div class="heatmap-day-label">Thu</div>
-                  <div class="heatmap-day-label">Fri</div>
-                  <div class="heatmap-day-label">Sat</div>
-                </div>
-                <div id="heatmap"></div>
-              </div>
+              <div id="heatmap"></div>
               <div class="heatmap-tooltip" id="heatmapTooltip"></div>
             </div>
           </div>
@@ -495,140 +456,67 @@
       function initHeatmap() {
         const heatmap = document.getElementById('heatmap');
         const tooltip = document.getElementById('heatmapTooltip');
-        const monthsContainer = document.getElementById('heatmapMonths');
         const today = new Date();
         
-        // Calculate start date (365 days ago)
+        // Calculate start date (52 weeks ago)
         const startDate = new Date(today);
-        startDate.setDate(startDate.getDate() - 365);
+        startDate.setDate(startDate.getDate() - 364);
         
-        const endDate = new Date(today);
+        // Adjust to start on Sunday
+        const dayOfWeek = startDate.getDay();
+        if (dayOfWeek !== 0) {
+          startDate.setDate(startDate.getDate() - dayOfWeek);
+        }
         
-        // Group days by month and week within month
-        const monthsData = {};
         let currentDate = new Date(startDate);
         
-        while (currentDate <= endDate) {
-          const monthYear = currentDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
-          const monthKey = currentDate.toLocaleDateString('en-US', { month: 'short' });
-          
-          if (!monthsData[monthYear]) {
-            monthsData[monthYear] = {
-              monthKey: monthKey,
-              weeks: []
-            };
-          }
+        // Create all days
+        while (currentDate <= today) {
+          const dayDiv = document.createElement('div');
+          dayDiv.className = 'heatmap-day';
           
           const dateStr = currentDate.toISOString().split('T')[0];
           const hours = studyData[dateStr] || 0;
-          const dateObj = new Date(currentDate);
-          const dayOfWeek = dateObj.getDay();
           
-          // Find or create week for this day
-          const weekOfMonth = Math.floor((dateObj.getDate() - 1 + new Date(dateObj.getFullYear(), dateObj.getMonth(), 1).getDay()) / 7);
+          // Determine color level
+          let level = 0;
+          if (hours === 0) level = 0;
+          else if (hours < 2) level = 1;
+          else if (hours < 4) level = 2;
+          else if (hours < 6) level = 3;
+          else level = 4;
           
-          if (!monthsData[monthYear].weeks[weekOfMonth]) {
-            monthsData[monthYear].weeks[weekOfMonth] = new Array(7).fill(null);
-          }
+          dayDiv.classList.add(`level-${level}`);
           
-          monthsData[monthYear].weeks[weekOfMonth][dayOfWeek] = {
-            dateObj: dateObj,
-            dateStr: dateStr,
-            hours: hours
-          };
+          // Store date for tooltip
+          const displayDate = new Date(currentDate);
           
+          // Add hover tooltip
+          dayDiv.addEventListener('mouseenter', (e) => {
+            const formattedDate = displayDate.toLocaleDateString('en-US', { 
+              weekday: 'short',
+              month: 'short', 
+              day: 'numeric',
+              year: 'numeric'
+            });
+            tooltip.textContent = `${formattedDate}: ${hours.toFixed(1)} hours`;
+            tooltip.style.display = 'block';
+            tooltip.style.left = (e.clientX + 10) + 'px';
+            tooltip.style.top = (e.clientY - 30) + 'px';
+          });
+          
+          dayDiv.addEventListener('mousemove', (e) => {
+            tooltip.style.left = (e.clientX + 10) + 'px';
+            tooltip.style.top = (e.clientY - 30) + 'px';
+          });
+          
+          dayDiv.addEventListener('mouseleave', () => {
+            tooltip.style.display = 'none';
+          });
+          
+          heatmap.appendChild(dayDiv);
           currentDate.setDate(currentDate.getDate() + 1);
         }
-        
-        // Convert to array and reverse for display (newest first)
-        const monthsArray = Object.entries(monthsData).reverse();
-        
-        // Render each month
-        monthsArray.forEach(([monthYear, monthData]) => {
-          // Add month label
-          const monthLabelCol = document.createElement('div');
-          monthLabelCol.className = 'heatmap-column';
-          monthLabelCol.style.marginLeft = '15px';
-          
-          const monthLabel = document.createElement('div');
-          monthLabel.className = 'month-label';
-          monthLabel.textContent = monthData.monthKey;
-          monthLabelCol.appendChild(monthLabel);
-          
-          // Add empty day placeholders for spacing
-          for (let i = 0; i < 7; i++) {
-            const emptyDay = document.createElement('div');
-            emptyDay.style.height = '28px';
-            monthLabelCol.appendChild(emptyDay);
-          }
-          
-          heatmap.appendChild(monthLabelCol);
-          
-          // Render weeks for this month
-          monthData.weeks.forEach((week, weekIndex) => {
-            const column = document.createElement('div');
-            column.className = 'heatmap-column';
-            
-            // Empty space for alignment with month label
-            const emptyLabel = document.createElement('div');
-            emptyLabel.className = 'month-label';
-            column.appendChild(emptyLabel);
-            
-            // Add 7 days to column
-            for (let dayIndex = 0; dayIndex < 7; dayIndex++) {
-              const day = week[dayIndex];
-              
-              if (day) {
-                const dayDiv = document.createElement('div');
-                dayDiv.className = 'heatmap-day';
-                
-                // Add day number
-                dayDiv.textContent = day.dateObj.getDate();
-                
-                // Determine color level
-                let level = 0;
-                if (day.hours === 0) level = 0;
-                else if (day.hours < 2) level = 1;
-                else if (day.hours < 4) level = 2;
-                else if (day.hours < 6) level = 3;
-                else level = 4;
-                
-                dayDiv.classList.add(`level-${level}`);
-                
-                // Add hover tooltip
-                dayDiv.addEventListener('mouseenter', (e) => {
-                  const formattedDate = day.dateObj.toLocaleDateString('en-US', { 
-                    weekday: 'short',
-                    month: 'short', 
-                    day: 'numeric',
-                    year: 'numeric'
-                  });
-                  tooltip.textContent = `${formattedDate}: ${day.hours.toFixed(1)} hours`;
-                  tooltip.style.display = 'block';
-                });
-                
-                dayDiv.addEventListener('mousemove', (e) => {
-                  tooltip.style.left = (e.clientX + 10) + 'px';
-                  tooltip.style.top = (e.clientY - 30) + 'px';
-                });
-                
-                dayDiv.addEventListener('mouseleave', () => {
-                  tooltip.style.display = 'none';
-                });
-                
-                column.appendChild(dayDiv);
-              } else {
-                // Empty cell
-                const emptyDiv = document.createElement('div');
-                emptyDiv.style.width = '28px';
-                emptyDiv.style.height = '28px';
-                column.appendChild(emptyDiv);
-              }
-            }
-            
-            heatmap.appendChild(column);
-          });
-        });
       }
 
       // Calculate statistics
