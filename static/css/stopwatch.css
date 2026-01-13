@@ -12,14 +12,18 @@ body {
     font-family: verdana;
 }
 
-.container {
+.stopwatch-container {
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
     width: 100%;
-    height: 50vh;
+    /* height: 50vh; Removed fixed height to fit better in app layout */
+    padding: 2rem 0;
+    min-height: 300px;
     background-color: var(--color-darkest);
+    border-radius: 15px; /* Added radius for better look */
+    margin: 20px 0;
 }
 
 h1 {
@@ -67,3 +71,30 @@ h1 {
 #reset {
     background-color: #c91400;
 }
+
+
+/* <div class="container">
+        <h1>You have studied for:</h1>
+        <div id="time">
+            <span class="digit" id="hr">
+                00</span>
+            <span class="txt">Hr</span>
+            <span class="digit" id="min">
+                00</span>
+            <span class="txt">Min</span>
+            <span class="digit" id="sec">
+                00</span>
+            <span class="txt">Sec</span>
+            <span class="digit" id="count">
+                00</span>
+        </div>
+        <div id="buttons">
+            <button class="btn" id="start">
+                Start</button>
+            <button class="btn" id="stop">
+                Stop</button>
+            <button class="btn" id="reset">
+                Reset</button>
+        </div>
+    </div>
+ */

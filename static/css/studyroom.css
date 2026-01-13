@@ -1,0 +1,41 @@
+.frame {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 14px;
+    border: 6px solid #184E6C;
+    /* using --color-darkest from topbar.css/app.css manually as var might not work if not defined in root here, but studyroom.html has app.css so vars should work? */
+    /* actually let's use vars if possible, but fallback to hex.
+       settings.css uses var(--ink) which is #111.
+       app.css uses --color-darkest: #184E6C.
+       The user wants it like settings.html.
+       Settings.html uses settings.css which defines --ink.
+       Studyroom uses app.css.
+       Let's stick to app.css theme colors for consistency with Home page, or usage of settings style?
+       User said "like the second picture" (Settings).
+       Settings uses var(--ink) (#111 blackish).
+       App uses #184E6C (Dark Blue).
+       I will use var(--color-darkest) to match the app theme but keep the structure of settings.
+    */
+    border: 6px solid var(--color-darkest, #184E6C);
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    /* ensure padding doesn't overflow */
+}
+
+/* Ensure body takes full height for frame to fill */
+body {
+    height: 100vh;
+    overflow: hidden;
+    /* Prevent double scrollbars if frame has height 100% */
+}
+
+/* Adjust main container to scroll within frame if needed */
+.containerapp {
+    flex: 1;
+    overflow-y: auto;
+    width: 100%;
+    padding: 20px;
+    /* add some padding inside frame */
+}

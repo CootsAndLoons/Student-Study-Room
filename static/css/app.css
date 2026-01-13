@@ -6,87 +6,104 @@
   --color-lightest: #DDECF6;
 }
 
+* {
+  box-sizing: border-box;
+}
+
 body {
   background-color: var(--color-lightest);
   color: var(--color-darkest);
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   margin: 0;
   padding: 0;
-}
-
-nav {
-  background-color: var(--color-dark);
-  padding: 1rem;
+  min-height: 100vh;
   display: flex;
-  gap: 1rem;
+  flex-direction: column;
 }
 
-nav a {
-  color: white;
-  text-decoration: none;
-  font-weight: bold;
+.containerapp {
+  flex: 1;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
 }
 
-nav a:hover {
-  color: var(--color-light);
-}
-
-nav a:last-child {
-  margin-left: auto;
-}
 
 button {
   background-color: var(--color-dark);
   color: white;
   border: none;
-  padding: 0.5rem 1rem;
-  border-radius: 4px;
+  padding: 0.6rem 1.2rem;
+  border-radius: 6px;
   cursor: pointer;
   font-size: 1rem;
-  margin: 1rem;
+  transition: background-color 0.2s ease, transform 0.15s ease;
 }
 
 button:hover {
   background-color: var(--color-medium);
+  transform: translateY(-1px);
 }
 
-#subjectsList {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 1rem;
-  padding: 1rem;
+button:active {
+  transform: translateY(0);
 }
+
+
+#subjectsList {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.25rem;
+  padding: 1rem 0;
+  text-align: center;
+}
+
 
 .subject-item {
   background-color: white;
   border: 2px solid var(--color-medium);
-  border-radius: 8px;
-  padding: 1rem;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-  transition: transform 0.2s;
+  border-radius: 10px;
+  padding: 1.25rem 1rem;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+  transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
 .subject-item:hover {
-  transform: translateY(-2px);
+  transform: translateY(-4px);
   border-color: var(--color-dark);
 }
 
 .subject-item h3 {
-  margin-top: 0;
+  margin: 0 0 0.5rem;
   color: var(--color-darkest);
+  font-size: 1.2rem;
 }
+
 
 dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  max-width: 420px;
+  width: 90%;
   border: 2px solid var(--color-dark);
-  border-radius: 8px;
-  background-color: white;
+  border-radius: 12px;
   padding: 2rem;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  background-color: white;
+  box-shadow: var(--color-medium);
 }
 
+
 dialog::backdrop {
-  background-color: rgba(24, 78, 108, 0.5);
+  background-color: var(--color-lightest);
 }
+
 
 form {
   display: flex;
@@ -95,19 +112,56 @@ form {
 }
 
 input {
-  padding: 0.5rem;
+  padding: 0.6rem 0.75rem;
   border: 1px solid var(--color-medium);
-  border-radius: 4px;
+  border-radius: 6px;
+  font-size: 1rem;
 }
 
 input:focus {
   outline: none;
   border-color: var(--color-dark);
+  box-shadow: 0 0 0 2px rgba(56, 126, 162, 0.2);
 }
 
-.date {
+.centered {
   text-align: center;
-  color: var(--color-darkest);
+}
+
+
+#buttons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 0;
+  width: 100%;
+}
+
+#buttons .btn {
+  margin: 0;
+}
+
+.frame {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 14px;
+  border: 6px solid var(--color-darkest);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
   background-color: var(--color-lightest);
-  
+  /* Maintain background consistency */
+}
+
+/* Ensure container scrolls within frame */
+.containerapp {
+  overflow-y: auto;
+  width: 100%;
+}
+
+/* Ensure body doesn't double scroll */
+body {
+  overflow: hidden;
 }
