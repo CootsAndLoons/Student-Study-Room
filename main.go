@@ -50,6 +50,8 @@ func main() {
 	// Study room page
 	http.HandleFunc("GET /studyroom/{course}", handlerFactory.Authenticate(handlerFactory.ShowStudyRoomHandler))
 
+	http.HandleFunc("GET /settings", handlerFactory.Authenticate(handlerFactory.ShowSettingsHandler))
+	http.HandleFunc("GET /insights", handlerFactory.Authenticate(handlerFactory.ShowInsightsHandler))
 	http.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 
 	logger.Info("Server starting on http://localhost:8000")

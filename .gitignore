@@ -71,3 +71,4 @@ tmp/
 
 .env
 database/maindb.db
+.vscode

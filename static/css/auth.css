@@ -1,0 +1,126 @@
+:root {
+  --color-darkest: #184E6C;
+  --color-dark: #387EA2;
+  --color-medium: #5BA3C6;
+  --color-light: #9BCBE5;
+  --color-lightest: #DDECF6;
+  --shadow: 0 14px 35px #184E6C;
+  --radius: 10px;
+}
+
+* {
+  box-sizing: border-box;
+  margin:auto;
+  padding: 0;
+}
+
+body {
+  margin: 0;
+  font-family: 'Fredoka', system-ui, Arial, sans-serif;
+  background: transparent; /* Changed from var(--color-lightest) */
+  color: var(--color-darkest);
+  min-height: 100vh;
+  padding: 0;
+}
+
+main {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+/* Auth Card Styles */
+.card {
+  width: 100%;
+  max-width: 400px;
+  border: 1px solid var(--color-darkest);
+  border-radius: 14px;
+  padding: 20px;
+  background: rgba(155, 203, 229, 0.9); /* Semi-transparent var(--color-light) */
+  backdrop-filter: blur(5px);
+}
+
+.card h1 {
+  margin-top: 0;
+  text-align: center;
+}
+
+.auth-field {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+}
+
+.card input {
+  padding: 10px 12px;
+  border: 1px solid var(--color-lightest);
+  border-radius: 10px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.card button {
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+  background-color: var(--color-darkest);
+  color: var(--color-lightest);
+  font-weight: bold;
+}
+
+.card button:hover {
+  opacity: 0.9;
+}
+
+.muted {
+  font-size: 0.9rem;
+  opacity: 0.7;
+  text-align: center;
+  margin-top: 10px;
+}
+
+/* TOP NAV */
+.topnav {
+  width: 100%;
+  background-color: var(--color-dark);
+  overflow: hidden;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.topnav a {
+  float: left;
+  color: var(--color-light);
+  text-align: center;
+  padding: 14px 16px;
+  text-decoration: none;
+  font-size: 17px;
+}
+
+.topnav a:hover {
+  background-color: var(--color-medium);
+  color: black;
+}
+
+.topnav a.active {
+  background-color: var(--color-medium);
+  color: white;
+}
+
+
+
+.error-message {
+  color: #dc3545;
+  background-color: #f8d7da;
+  border: 1px solid #f5c6cb;
+  padding: 10px;
+  border-radius: 5px;
+  margin-top: 15px;
+  text-align: center;
+  font-size: 0.9em;
+  display: none;
+}
