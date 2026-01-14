@@ -44,10 +44,7 @@ func main() {
 	http.HandleFunc("GET /app", handlerFactory.Authenticate(handlerFactory.ShowAppHandler))
 	http.HandleFunc("POST /app", handlerFactory.Authenticate(handlerFactory.AddSubject))
 
-	// Course-based study room routes
-	// WebSocket subscribe handler with authentication
 	http.HandleFunc("GET /studyroom/{course}/subscribe", handlerFactory.Authenticate(handlerFactory.SubscribeHandler))
-	// Study room page
 	http.HandleFunc("GET /studyroom/{course}", handlerFactory.Authenticate(handlerFactory.ShowStudyRoomHandler))
 
 	http.HandleFunc("GET /settings", handlerFactory.Authenticate(handlerFactory.ShowSettingsHandler))

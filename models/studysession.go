@@ -3,6 +3,7 @@ package models
 import (
 	"database/sql"
 	"fmt"
+	"log"
 	"time"
 
 	"github.com/jmoiron/sqlx"
@@ -30,7 +31,6 @@ type DailyStudyStat struct {
 	SessionCount         int     `db:"session_count" json:"sessionCount"`
 }
 
-// StartSession creates a new study session and updates/creates daily stats
 func StartSession(db *sqlx.DB, userID, subjectID int) (*StudySession, error) {
 	now := time.Now()
 	dateStr := now.Format("2006-01-02")
@@ -43,7 +43,7 @@ func StartSession(db *sqlx.DB, userID, subjectID int) (*StudySession, error) {
 	}
 	defer tx.Rollback()
 
-	// 0. Check for existing active session
+	// Check for existing active session
 	var activeSession StudySession
 	err = tx.Get(&activeSession, `
 		SELECT * FROM study_sessions 
@@ -51,13 +51,12 @@ func StartSession(db *sqlx.DB, userID, subjectID int) (*StudySession, error) {
 		ORDER BY id DESC LIMIT 1`, userID, subjectID)
 
 	if err == nil {
-		// Session already active, return it
 		return &activeSession, nil
 	} else if err != sql.ErrNoRows {
 		return nil, err
 	}
 
-	// 1. Create Session
+	// Create Session
 	querySession := `INSERT INTO study_sessions (user_id, subject_id, start_time, study_date, duration_seconds) VALUES (?, ?, ?, ?, 0)`
 	res, err := tx.Exec(querySession, userID, subjectID, startTimeStr, dateStr)
 	if err != nil {
@@ -65,7 +64,7 @@ func StartSession(db *sqlx.DB, userID, subjectID int) (*StudySession, error) {
 	}
 	sessionID, _ := res.LastInsertId()
 
-	// 2. Upsert Daily Stats
+	//  Upsert Daily Stats
 	// Ensure record exists
 	queryStatInit := `INSERT OR IGNORE INTO daily_study_stats (user_id, subject_id, study_date) VALUES (?, ?, ?)`
 	_, err = tx.Exec(queryStatInit, userID, subjectID, dateStr)
@@ -80,14 +79,6 @@ func StartSession(db *sqlx.DB, userID, subjectID int) (*StudySession, error) {
 		    session_count = session_count + 1
 		WHERE user_id = ? AND subject_id = ? AND study_date = ?
 	`
-	// Explicitly set last_end_time to NULL to indicate active status if desired?
-	// User complaint: "last_end_time stays nil". Oh, they meant it DOESN'T update on stop.
-	// My code updates it on EndSession.
-	// Here on start, maybe we should clear it? Or keeps strictly "Last End".
-	// "Last End" implies the time of the LAST completed session. So I should probably leave it alone on start.
-	// But logically, if I start a new session, my "last end" is still valid from previous.
-	// I will stick to NOT clearing it, just updating FirstStart.
-
 	_, err = tx.Exec(queryStatUpdate, hhmm, userID, subjectID, dateStr)
 	if err != nil {
 		return nil, err
@@ -118,7 +109,7 @@ func EndSession(db *sqlx.DB, userID, subjectID int) error {
 	}
 	defer tx.Rollback()
 
-	// 1. Find active session
+	// Find active session
 	var session StudySession
 	// Get the most recent open session
 	err = tx.Get(&session, `
@@ -128,7 +119,7 @@ func EndSession(db *sqlx.DB, userID, subjectID int) error {
 
 	if err == sql.ErrNoRows {
 		// No active session to end
-		return nil // Not an error, just idempotency
+		return nil
 	} else if err != nil {
 		return err
 	}
@@ -136,14 +127,9 @@ func EndSession(db *sqlx.DB, userID, subjectID int) error {
 	// Calculate duration
 	startT, err := time.Parse(time.RFC3339, session.StartTime)
 	if err != nil {
-		// Fallback or log?
-		// If we can't parse start time, we can't calc duration.
-		// Assume 0?
+		log.Println("this is fucked, can't calculate start time problem with the models studysession!!!")
 	}
 	duration := int(now.Sub(startT).Seconds())
-	if duration < 0 {
-		duration = 0
-	} // sanity check
 
 	fmt.Printf("[DEBUG] EndSession: SessionID=%d, Start=%s, End=%s, Duration=%d\n", session.ID, session.StartTime, endTimeStr, duration)
 
