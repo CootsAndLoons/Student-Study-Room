@@ -12,16 +12,10 @@ func (hf *HandlerFactory) ShowInsightsHandler(w http.ResponseWriter, r *http.Req
 	hf.Render(w, "insights", nil)
 }
 
-type SubjectStudyTime struct {
-	SubjectID   int    `json:"subjectId"`
-	SubjectName string `json:"subjectName"`
-	TotalTime   int    `json:"totalTime"` // in seconds
-}
-
 type DateRangeResponse struct {
-	StartDate string              `json:"startDate"`
-	EndDate   string              `json:"endDate"`
-	Subjects  []SubjectStudyTime  `json:"subjects"`
+	StartDate string                   `json:"startDate"`
+	EndDate   string                   `json:"endDate"`
+	Subjects  []models.SubjectStudyTime `json:"subjects"`
 }
 
 // GetStudyDataByDateRangeHandler returns study time breakdown by subject for a date range
