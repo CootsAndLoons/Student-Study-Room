@@ -1,111 +1,183 @@
 {{define "studyroom"}}
 <!DOCTYPE html>
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Study Room - {{.SubjectName}}</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
 
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Study Room - {{.SubjectName}}</title>
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: #f5f5f5;
+        padding: 20px;
+      }
 
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/css/app.css">
-  <link rel="stylesheet" href="/static/css/button.css">
-  <link rel="stylesheet" href="/static/css/topbar.css">
-  <link rel="stylesheet" href="/static/css/studyroom.css">
-  <link rel="stylesheet" href="/static/css/stopwatch.css">
-  <link rel="icon" type="image/png" href="/static/images/favicon/favicon-96x96.png" sizes="96x96" />
-  <link rel="icon" type="image/svg+xml" href="/static/images/favicon/favicon.svg" />
-  <link rel="shortcut icon" href="/static/images/favicon/favicon.ico" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/static/images/favicon/apple-touch-icon.png" />
-  <link rel="manifest" href="/static/images/favicon/site.webmanifest" />
+      header {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
 
-  <style>
-    .timer-display {
-      font-size: 3rem;
-      font-weight: bold;
-      margin: 1rem 0;
-      font-variant-numeric: tabular-nums;
-    }
+      header a {
+        color: #007bff;
+        text-decoration: none;
+        font-weight: 500;
+      }
 
-    .status-indicator {
-      font-size: 0.9rem;
-      opacity: 0.8;
-    }
-  </style>
-</head>
+      header h1 {
+        flex: 1;
+        text-align: center;
+        font-size: 24px;
+        color: #333;
+      }
 
-<body>
+      #connectionStatus {
+        font-size: 14px;
+        padding: 4px 12px;
+        border-radius: 12px;
+        background: #f0f0f0;
+        font-weight: 500;
+      }
 
-  <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
-    <defs>
-      <filter id="goo">
-        <feGaussianBlur in="SourceGraphic" result="blur" stdDeviation="10" />
-        <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 21 -7" result="goo" />
-        <feBlend in2="goo" in="SourceGraphic" result="mix" />
-      </filter>
-    </defs>
-  </svg>
+      .my-timer-section {
+        background: white;
+        padding: 30px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        text-align: center;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
 
-  <div class="frame">
-    <header class="topbar">
-      <div class="topbar-left">
-        <div class="logo"></div>
-        <strong class="topbar-left-text">{{.SubjectName}}</strong>
-      </div>
-      <nav class="nav">
-        <span id="connectionStatus" class="status-indicator me-3" style="align-self: center;">Connecting...</span>
-        <a href="/app" class="blob-btn">
-          Back
-          <span class="blob-btn__inner">
-            <span class="blob-btn__blobs">
-              <span class="blob-btn__blob"></span>
-              <span class="blob-btn__blob"></span>
-              <span class="blob-btn__blob"></span>
-              <span class="blob-btn__blob"></span>
-            </span>
-          </span>
-        </a>
-      </nav>
+      .my-timer-section h2 {
+        font-size: 18px;
+        color: #666;
+        margin-bottom: 20px;
+      }
+
+      #myTimer {
+        font-size: 48px;
+        font-weight: bold;
+        color: #007bff;
+        margin-bottom: 20px;
+        font-family: 'Courier New', monospace;
+      }
+
+      button {
+        padding: 12px 24px;
+        font-size: 16px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 500;
+        transition: background 0.2s;
+      }
+
+      #pauseBtn {
+        background: #dc3545;
+        color: white;
+      }
+
+      #pauseBtn:hover {
+        background: #c82333;
+      }
+
+      #resumeBtn {
+        background: #28a745;
+        color: white;
+      }
+
+      #resumeBtn:hover {
+        background: #218838;
+      }
+
+      .users-section {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+
+      .users-section h3 {
+        font-size: 20px;
+        color: #333;
+        margin-bottom: 10px;
+      }
+
+      .users-section > p {
+        color: #666;
+        margin-bottom: 15px;
+        font-size: 14px;
+      }
+
+      #usersList {
+        border-top: 1px solid #e0e0e0;
+      }
+
+      #usersList p {
+        padding: 20px;
+        text-align: center;
+        color: #999;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="/app">← Back</a>
+      <h1>{{.SubjectName}}</h1>
+      <span id="connectionStatus">Connecting...</span>
     </header>
 
-    <main class="containerapp">
-      <div class="centered">
-        <div class="stopwatch-container">
-          <h1 style="font-size: 1.5rem; margin-bottom: 20px;">You have studied for:</h1>
-          <div id="time">
-            <span class="digit" id="hr">00</span>
-            <span class="txt">Hr</span>
-            <span class="digit" id="min">00</span>
-            <span class="txt">Min</span>
-            <span class="digit" id="sec">00</span>
-            <span class="txt">Sec</span>
-          </div>
-          <div id="buttons">
-            <button class="btn" id="start">Start</button>
-            <button class="btn" id="stop">Stop</button>
-            <button class="btn" id="reset">Reset</button>
-          </div>
-        </div>
+    <div class="my-timer-section">
+      <h2>Focusing</h2>
+      <div id="myTimer">0:00:00</div>
+      <button id="resumeBtn" style="display: none">Resume</button>
+      <button id="pauseBtn">Pause</button>
 
-        <hr style="width: 100%; max-width: 600px;">
-
-        <div class="users-section mt-4">
-          <h3>{{.SubjectName}}</h3>
-          <p><span id="userCount">0</span> members Studying</p>
-          <div id="usersList" class="mt-3">
-            <p>No one is studying yet.</p>
+      <!-- Daily Stats -->
+      <div style="margin-top: 20px; border-top: 1px solid #eee; padding-top: 15px; display: flex; justify-content: space-around; font-size: 0.9em; color: #666;">
+          <div>
+              <div>Total Today</div>
+              <div id="dailyTotal" style="font-weight: bold; color: #333;">0:00:00</div>
           </div>
-        </div>
+          <div>
+              <div>Max Streak</div>
+              <div id="maxStreak" style="font-weight: bold; color: #333;">0:00:00</div>
+          </div>
+           <div>
+              <div>Started</div>
+              <div id="firstStart" style="font-weight: bold; color: #333;">--:--</div>
+          </div>
+           <div>
+              <div>Last End</div>
+              <div id="lastEnd" style="font-weight: bold; color: #333;">--:--</div>
+          </div>
       </div>
-    </main>
-  </div>
+    </div>
 
-  <script>
-    const COURSE_NAME = "{{.Course}}";
-  </script>
-  <script src="/static/js/studyroom.js"></script>
-  <script src="/static/js/aotobtn.js"></script>
-</body>
+    <div class="users-section">
+      <h3>{{.SubjectName}}</h3>
+      <p><span id="userCount">0</span> members studying</p>
 
+      <div id="usersList">
+        <p>No one is studying yet.</p>
+      </div>
+    </div>
+
+    <script>
+      const COURSE_NAME = "{{.Course}}";
+    </script>
+    <script src="/static/js/studyroom.js"></script>
+  </body>
 </html>
 {{end}}
