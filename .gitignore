@@ -71,4 +71,4 @@ tmp/
 
 .env
 database/maindb.db
-/DONTPUSH
+.vscode

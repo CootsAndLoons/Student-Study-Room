@@ -7,7 +7,6 @@
     --shadow: 0 14px 35px #184E6C;
     --radius: 10px;
     --border-color: #1B1212;
-    /* Mapped from index.css for compatibility */
     --background-color: #DDECF6;
     --nav-color: #184E6C;
     --text-color: #1B1212;
@@ -19,7 +18,7 @@
     box-sizing: border-box;
 }
 
-/* Header Container - Matches 'header' in index.css */
+
 .topbar {
     display: grid;
     grid-template-columns: auto 1fr auto;
@@ -38,14 +37,13 @@
     background-color: var(--background-color);
 }
 
-/* Identical copy from index.css */
 
 .nav-left {
     display: flex;
     align-items: center;
     gap: 30px;
     padding: 0 30px;
-    height: 80px; /* Consistent height */
+    height: 80px; 
     border-radius: 40px;
     border: 0.5px solid var(--border-color);
     background-color: var(--background-color);
@@ -56,7 +54,7 @@
     align-items: center;
     gap: 30px;
     padding: 0 30px;
-    height: 80px; /* Consistent height */
+    height: 80px; 
     border-radius: 40px;
     border: 0.5px solid var(--border-color);
     background-color: var(--background-color);
@@ -66,7 +64,6 @@
     padding: 10px 20px;
     font-weight: bold;
     border-radius: 10px;
-    /* Added display flex to ensure alignment if not present */
     display: flex;
     align-items: center;
     gap: 15px;
@@ -83,6 +80,7 @@
 nav {
     display: flex;
     gap: 30px;
+    align-items: center;
 }
 
 nav a {
@@ -108,12 +106,11 @@ nav a:hover {
     font-size: 1.1rem;
 }
 
-/* Responsive Scaling from previous iteration */
 @media (max-width: 900px) {
     .nav-left, .nav-right {
         padding: 0 15px;
         gap: 15px;
-        height: 60px; /* Smaller height on mobile */
+        height: 60px;
     }
     
     .logo-name {
