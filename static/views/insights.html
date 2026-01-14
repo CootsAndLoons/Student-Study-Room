@@ -90,6 +90,43 @@
 
           <div class="divider"></div>
 
+          <!-- Date Range Selector Section -->
+          <div class="insights-section">
+            <div class="section-title">Custom Date Range Analysis</div>
+            <div class="date-range-container">
+              <div class="date-range-header">
+                <div class="date-inputs">
+                  <div class="date-input-group">
+                    <label for="startDate">Start Date</label>
+                    <input type="date" id="startDate" class="date-input">
+                  </div>
+                  <div class="date-input-group">
+                    <label for="endDate">End Date</label>
+                    <input type="date" id="endDate" class="date-input">
+                  </div>
+                  <button id="analyzeDateRange" class="analyze-btn">Analyze</button>
+                </div>
+              </div>
+              
+              <div id="dateRangeResults" class="date-range-results" style="display: none;">
+                <div class="results-header">
+                  <h3 id="resultsTitle">Study Time Breakdown</h3>
+                  <p id="resultsSubtitle" class="results-subtitle"></p>
+                </div>
+                
+                <div class="subjects-grid" id="subjectsGrid">
+                  <!-- Subject cards will be inserted here by JavaScript -->
+                </div>
+                
+                <div class="chart-container" style="margin-top: 20px;">
+                  <canvas id="subjectPieChart"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
           <!-- Study Time Graph -->
           <div class="insights-section">
             <div class="section-title">Weekly Study Time</div>
