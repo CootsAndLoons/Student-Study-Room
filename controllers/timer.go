@@ -2,6 +2,7 @@ package controllers
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"log"
 	"net/http"
@@ -29,9 +30,10 @@ type Hub struct {
 type MessageType string
 
 const (
-	MessageTypeUserJoined MessageType = "user_joined"
-	MessageTypeUserLeft   MessageType = "user_left"
-	MessageTypeUserList   MessageType = "user_list"
+	MessageTypeUserJoined  MessageType = "user_joined"
+	MessageTypeUserLeft    MessageType = "user_left"
+	MessageTypeUserList    MessageType = "user_list"
+	MessageTypeTimerUpdate MessageType = "timer_update"
 )
 
 // WebSocketMessage is the wrapper for all messages sent to clients
@@ -44,6 +46,12 @@ type WebSocketMessage struct {
 type UserInfo struct {
 	UserID   uint   `json:"userId"`
 	UserName string `json:"userName"`
+}
+
+// TimerUpdate represents a timer update from a client
+type TimerUpdate struct {
+	UserID  uint `json:"userId"`
+	Seconds int  `json:"seconds"`
 }
 
 func NewHub() *Hub {
@@ -181,9 +189,32 @@ func handleSubscription(w http.ResponseWriter, r *http.Request) error {
 	}
 	globalHub.broadcast(joinMsg, sub)
 
-	// Keep connection alive and wait for close
-	ctx := conn.CloseRead(context.Background())
-	<-ctx.Done()
+	// Read messages from this client in a loop
+	for {
+		// Read the next message
+		_, data, err := conn.Read(r.Context())
+		if err != nil {
+			// Connection closed or error occurred
+			globalHub.logf("User %s disconnected: %v", sub.user.Name, err)
+			break
+		}
+
+		// Parse the timer update message
+		var timerUpdate TimerUpdate
+		if err := json.Unmarshal(data, &timerUpdate); err != nil {
+			globalHub.logf("Error unmarshaling timer update: %v", err)
+			continue
+		}
+
+		globalHub.logf("Received timer update from %s: %d seconds", sub.user.Name, timerUpdate.Seconds)
+
+		// Broadcast timer update to all connected clients
+		updateMsg := WebSocketMessage{
+			Type: MessageTypeTimerUpdate,
+			Data: timerUpdate,
+		}
+		globalHub.broadcast(updateMsg, nil)
+	}
 
 	// Broadcast to all users that someone left
 	leaveMsg := WebSocketMessage{
@@ -195,5 +226,5 @@ func handleSubscription(w http.ResponseWriter, r *http.Request) error {
 	}
 	globalHub.broadcast(leaveMsg, nil)
 
-	return ctx.Err()
+	return nil
 }

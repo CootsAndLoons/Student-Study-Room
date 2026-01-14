@@ -14,6 +14,8 @@
   let myTimer = 0;
   let myInterval = null;
   let isStudying = false;
+  let myUserId = null;
+  let userTimers = {}; // Track all user timers
 
   // ===== WebSocket Connection Management =====
 
@@ -67,6 +69,10 @@
 
     switch (message.type) {
       case "user_list":
+        // Get my user ID (last user in list is me)
+        if (message.data && message.data.length > 0) {
+          myUserId = message.data[message.data.length - 1].userId;
+        }
         renderUsers(message.data);
         break;
       case "user_joined":
@@ -74,6 +80,9 @@
         break;
       case "user_left":
         removeUser(message.data.userId);
+        break;
+      case "timer_update":
+        updateUserTimer(message.data.userId, message.data.seconds);
         break;
       default:
         console.warn("Unknown message type:", message.type);
@@ -96,10 +105,13 @@
   }
 
   function createUserCard(user) {
+    const timerValue = userTimers[user.userId] || 0;
     return `
       <div data-user-id="${user.userId}" style="padding: 10px; border-bottom: 1px solid #ccc;">
         <div style="font-weight: bold;">${user.userName}</div>
-        <div style="color: #666; font-size: 0.9em;">Studying</div>
+        <div style="color: #007bff; font-size: 1.1em; font-family: 'Courier New', monospace;" data-timer="${user.userId}">
+          ${formatTime(timerValue)}
+        </div>
       </div>
     `;
   }
@@ -143,6 +155,14 @@
     document.getElementById("userCount").textContent = count;
   }
 
+  function updateUserTimer(userId, seconds) {
+    userTimers[userId] = seconds;
+    const timerEl = document.querySelector(`[data-timer="${userId}"]`);
+    if (timerEl) {
+      timerEl.textContent = formatTime(seconds);
+    }
+  }
+
   function formatTime(seconds) {
     const h = Math.floor(seconds / 3600);
     const m = Math.floor((seconds % 3600) / 60);
@@ -158,6 +178,15 @@
     myInterval = setInterval(() => {
       myTimer++;
       myTimerEl.textContent = formatTime(myTimer);
+      
+      // Send timer update to server
+      if (ws && ws.readyState === WebSocket.OPEN && myUserId) {
+        const update = {
+          userId: myUserId,
+          seconds: myTimer
+        };
+        ws.send(JSON.stringify(update));
+      }
     }, 1000);
   }
 

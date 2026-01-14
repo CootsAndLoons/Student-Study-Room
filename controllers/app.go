@@ -2,7 +2,6 @@ package controllers
 
 import (
 	"encoding/json"
-	"fmt"
 	"net/http"
 	"studentStudyRoom/customContext"
 	"studentStudyRoom/models"
@@ -31,7 +30,6 @@ func (hf *HandlerFactory) ShowAppHandler(w http.ResponseWriter, r *http.Request)
 		Subjects: subjects,
 		Course:   courses[0].Name,
 	}
-	fmt.Println(data)
 	hf.Render(w, "app", data)
 }
 
@@ -50,7 +48,6 @@ func (hf *HandlerFactory) AddSubject(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Failed to add subject", http.StatusInternalServerError)
 		return
 	}
-	fmt.Println(*subject)
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(*subject)
 }
