@@ -22,7 +22,8 @@
     align-items: center;
     padding: 8px 16px;
     border: 2px solid var(--color-darkest) !important;
-    background: var(--color-lightest);
+    background: rgba(221, 236, 246, 0.9); /* Semi-transparent var(--color-lightest) */
+    backdrop-filter: blur(5px);
     flex-shrink: 0;
     overflow: hidden;
     min-height: 48px;

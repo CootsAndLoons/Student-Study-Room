@@ -16,9 +16,15 @@
     <link rel="shortcut icon" href="/static/images/favicon/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/static/images/favicon/apple-touch-icon.png" />
     <link rel="manifest" href="/static/images/favicon/site.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap" rel="stylesheet">
 
   </head>
   <body>
+  <body>
+    <canvas id="myCanvas" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none;"></canvas>
+
     <!-- SVG for blob effect -->
     <svg xmlns="http://www.w3.org/2000/svg" version="1.1" style ="display: none;">
     <defs>
@@ -33,17 +39,9 @@
   <div class="frame">
     <header class="topbar">
         <div class="topbar-center">
-          <a class="blob-btn" href="/index">
-            Landing page
-            <span class="blob-btn__inner">
-              <span class="blob-btn__blobs">
-                <span class="blob-btn__blob"></span>
-                <span class="blob-btn__blob"></span>
-                <span class="blob-btn__blob"></span>
-                <span class="blob-btn__blob"></span>
-              </span>
-            </span>
-          </a>
+          <div class="logo-box" style="display: flex; align-items: center; gap: 10px; margin-left: auto;">
+             <span class="logo-name" style="font-family: 'Fredoka', sans-serif; font-size: 1.5rem; font-weight: 600; color: #184E6C;">Study Buddy</span>
+          </div>
       </div>
     </header>
   </div>
@@ -114,6 +112,7 @@
         </form>
       </section>
     </main>
+    <script src="/static/js/particles.js"></script>
     <script>
       import { errorDiv } from "/static/js/signup.js";
     </script>

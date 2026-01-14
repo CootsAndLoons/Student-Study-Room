@@ -16,11 +16,15 @@
   <link rel="shortcut icon" href="/static/images/favicon/favicon.ico" />
   <link rel="apple-touch-icon" sizes="180x180" href="/static/images/favicon/apple-touch-icon.png" />
   <link rel="manifest" href="/static/images/favicon/site.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap" rel="stylesheet">
 
   <title>Study Room</title>
 </head>
 
 <body>
+  <canvas id="myCanvas" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none;"></canvas>
 
   <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
     <defs>
@@ -34,9 +38,9 @@
 
   <div class="frame">
     <header class="topbar">
-      <div class="topbar-left">
-        <div class="logo"></div>
-        <strong class="topbar-left-text">Home</strong>
+      <div class="topbar-left" style="display: flex; align-items: center; gap: 10px;">
+        <img src="/static/images/logo2.svg" alt="logo" style="height: 36px; width: 36px;">
+        <span class="logo-name" style="font-family: 'Fredoka', sans-serif; font-size: 1.2rem; font-weight: 600; color: #184E6C;">Study Buddy</span>
       </div>
       <nav class="nav">
         <a href="/index" class="blob-btn">
@@ -134,6 +138,7 @@
   </script>
 
   <script src="/static/js/date.js"></script>
+  <script src="/static/js/particles.js"></script>
 </body>
 
 </html>

@@ -35,9 +35,10 @@
   <div class="container">
     <header>
       <div class="nav-left">
-        <div class="logo-box" style="cursor: pointer;" onclick="window.location.reload();">
-          <img src="/static/images/logo2.svg" alt="logo" style="height: 50px; width: 50px;">
-        </div>
+        <a href="/" class="logo-box" style="display: flex; align-items: center; gap: 15px; text-decoration: none;">
+          <img src="/static/images/logo2.svg" alt="Study Buddy Logo" style="height: 50px; width: 50px;">
+          <span class="logo-name">Study Buddy</span>
+        </a>
         <nav>
           <a href="#about">About us</a>
         </nav>
@@ -71,15 +72,41 @@
 
     <main>
       <div class="title-box">
-        <h1>Header1</h1>
-        <p>Paragraph1</p>
-        <p>Paragraph2</p>
+        <h1>Focus Smarter, Study Together.</h1>
+        <p>Join your digital study room and boost your productivity with StudyBuddy. Track your sessions, collaborate with peers, and stay on top of your goals.</p>
       </div>
     </main>
 
+    <section id="about" class="about-section">
+      <div class="content-box">
+        <h2>About Study Buddy</h2>
+        <p>Study Buddy is designed to help students maintain focus and achieve their academic goals. Whether you're working on a solo project or studying with friends, our platform provides the tools you need to stay organized and productive.</p>
+        <div class="features-grid">
+          <div class="feature-item">
+            <h3>Focus Sessions</h3>
+            <p>Use our built-in timers to manage your study intervals effectively.</p>
+          </div>
+          <div class="feature-item">
+            <h3>Subject Tracking</h3>
+            <p>Keep track of all your courses and assignments in one place.</p>
+          </div>
+          <div class="feature-item">
+            <h3>Collaborative Spaces</h3>
+            <p>Connect with peers and study together in real-time.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <footer>
-      <p><strong>Footer</strong></p>
-      <p>Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis.</p>
+      <div class="footer-content">
+        <p><strong>Study Buddy</strong> &copy; 2026</p>
+        <nav class="footer-nav">
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms of Service</a>
+          <a href="mailto:support@studybuddy.com">Contact Us</a>
+        </nav>
+      </div>
     </footer>
   </div>
 

@@ -11,9 +11,10 @@
 }
 
 body {
-  background-color: var(--color-lightest);
+  background-color: transparent; /* Changed from var(--color-lightest) */
   color: var(--color-darkest);
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: var(--color-darkest);
+  font-family: 'Fredoka', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   margin: 0;
   padding: 0;
   min-height: 100vh;
@@ -38,10 +39,12 @@ button {
   background-color: var(--color-dark);
   color: white;
   border: none;
-  padding: 0.6rem 1.2rem;
-  border-radius: 6px;
+  padding: 0.8rem 1.5rem;
+  border-radius: 30px; /* Match blob-btn radius */
   cursor: pointer;
   font-size: 1rem;
+  font-weight: 600;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
   transition: background-color 0.2s ease, transform 0.15s ease;
 }
 
@@ -151,7 +154,8 @@ input:focus {
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  background-color: var(--color-lightest);
+  background-color: rgba(221, 236, 246, 0.85); /* Semi-transparent var(--color-lightest) */
+  backdrop-filter: blur(5px);
   /* Maintain background consistency */
 }
 

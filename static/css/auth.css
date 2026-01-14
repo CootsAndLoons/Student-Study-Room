@@ -16,8 +16,8 @@
 
 body {
   margin: 0;
-  font-family: system-ui, Arial, sans-serif;
-  background: var(--color-lightest);
+  font-family: 'Fredoka', system-ui, Arial, sans-serif;
+  background: transparent; /* Changed from var(--color-lightest) */
   color: var(--color-darkest);
   min-height: 100vh;
   padding: 0;
@@ -37,7 +37,8 @@ main {
   border: 1px solid var(--color-darkest);
   border-radius: 14px;
   padding: 20px;
-  background: var(--color-light);
+  background: rgba(155, 203, 229, 0.9); /* Semi-transparent var(--color-light) */
+  backdrop-filter: blur(5px);
 }
 
 .card h1 {
