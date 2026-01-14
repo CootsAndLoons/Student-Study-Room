@@ -2,7 +2,6 @@ package controllers
 
 import (
 	"encoding/json"
-	"fmt"
 	"net/http"
 	"studentStudyRoom/customContext"
 	"studentStudyRoom/models"
@@ -19,14 +18,6 @@ func (hf *HandlerFactory) ShowAppHandler(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	data1 := struct {
-		Courses []models.Course
-		User    int
-	}{
-		Courses: courses,
-		User:    user.ID,
-	}
-	fmt.Println(data1)
 	subjects, err := models.GetUserSubjects(hf.DB, user.ID)
 	if err != nil {
 		hf.Logger.Error("Problem getting subjects", err)
@@ -34,10 +25,11 @@ func (hf *HandlerFactory) ShowAppHandler(w http.ResponseWriter, r *http.Request)
 	}
 	data := struct {
 		Subjects []models.Subject
+		Course   string
 	}{
 		Subjects: subjects,
+		Course:   courses[0].Name,
 	}
-	fmt.Println(data)
 	hf.Render(w, "app", data)
 }
 
@@ -56,7 +48,6 @@ func (hf *HandlerFactory) AddSubject(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Failed to add subject", http.StatusInternalServerError)
 		return
 	}
-	fmt.Println(*subject)
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(*subject)
 }

@@ -6,13 +6,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Landing Page Layout</title>
-  <link rel="stylesheet" href="/static/css/style.css">
-  <link rel="stylesheet" href="/static/css/rainbow.css">
+  <title>StudyRoom - Landing Page</title>
+
+  <link rel="stylesheet" href="/static/css/index.css">
   <link rel="stylesheet" href="/static/css/button.css">
+
+  <link rel="icon" type="image/png" href="/static/images/favicon/favicon-96x96.png" sizes="96x96" />
+  <link rel="icon" type="image/svg+xml" href="/static/images/favicon/favicon.svg" />
+  <link rel="shortcut icon" href="/static/images/favicon/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/images/favicon/apple-touch-icon.png" />
+  <link rel="manifest" href="/static/images/favicon/site.webmanifest" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap" rel="stylesheet">
+  
 </head>
 
 <body>
+  <canvas id="myCanvas"></canvas>
+
   <svg xmlns="http://www.w3.org/2000/svg" version="1.1" style ="display: none;">
   <defs>
     <filter id="goo">
@@ -23,53 +36,19 @@
   </defs>
   </svg>
 
-    <div class="container">
-        <div class="rainbow"></div>
-        <div class="rainbow"></div>
-        <div class="rainbow"></div>
-        <div class="rainbow"></div>
-        <div class="rainbow"></div>
-        <div class="rainbow"></div>
-        <div class="rainbow"></div>
-        <div class="rainbow"></div>
-        <div class="rainbow"></div>
-        <div class="rainbow"></div>
-        <div class="rainbow"></div>
-        <div class="rainbow"></div>
-        <div class="rainbow"></div>
-        <div class="rainbow"></div>
-        <div class="rainbow"></div>
-        <div class="rainbow"></div>
-        <div class="rainbow"></div>
-        <div class="rainbow"></div>
-        <div class="rainbow"></div>
-        <div class="rainbow"></div>
-        <div class="rainbow"></div>
-        <div class="rainbow"></div>
-        <div class="rainbow"></div>
-        <div class="rainbow"></div>
-        <div class="rainbow"></div>
-        <div class="rainbow"></div>
+  <div class="container">
+    <header>
+      <div class="nav-left">
+        <a href="/" class="logo-box" style="display: flex; align-items: center; gap: 15px; text-decoration: none;">
+          <img src="/static/images/logo2.svg" alt="Study Buddy Logo" style="height: 50px; width: 50px;">
+          <span class="logo-name">Study Buddy</span>
+        </a>
+        <nav>
+          <a href="#about">About us</a>
+        </nav>
       </div>
-
-  <div class="frame">
-    <header class="topbar">
-      <div class="topbar-left">
-        <div class="logo" aria-label="Logo"></div>
-        <strong class="topbar-left-text">index page</strong>
-      </div>
-
-      <nav class="nav" aria-label="Primary navigation">
-        <a href="#n1">Nav 1</a>
-        <a href="#n2">Nav 2</a>
-        <a href="#n3">Nav 3</a>
-        <a href="#n4">Nav 4</a>
-        <a href="#n5">Nav 5</a>
-        <a href="#n6">Nav 6</a>
-        <a href="#n7">Nav 7</a>
-      </nav>
-
-      <div class="auth">
+      <div></div>
+      <div class="nav-right">
         <a class="blob-btn" href="/login">
           Log in
           <span class="blob-btn__inner">
@@ -95,53 +74,48 @@
       </div>
     </header>
 
-    <main class="main">
-      <div class="bg-effect" aria-hidden="true"></div>
-
-      <div class="scroll-area">
-        <section class="hero" id="top">
-          <h1>Header1</h1>
-          <p>
-            Paragraph1
-          </p>
-          <p>
-            Paragraph2
-          </p>
-
-          <div class="cta">
-            <a class="btn primary" href="/signup">button1</a>
-            <a class="btn" href="#n1">button2</a>
-          </div>
-
-          <div class="scribble" aria-hidden="true"></div>
-        </section>
-
-        <section class="section" id="n1">
-          <h2>Section 1</h2>
-          <p>Content block placeholder.</p>
-        </section>
-
-        <section class="section" id="n2">
-          <h2>Section 2</h2>
-          <p>Content block placeholder.</p>
-        </section>
-
-        <section class="section" id="n3">
-          <h2>Section 3</h2>
-          <p>Content block placeholder.</p>
-        </section>
-
-        <section class="section" id="n4">
-          <h2>Section 4</h2>
-          <p>Content block placeholder.</p>
-        </section>
-
-        <footer>
-          <p><strong>Footer</strong></p>
-        </footer>
+    <main>
+      <div class="title-box">
+        <h1>Focus Smarter, Study Together.</h1>
+        <p>Join your digital study room and boost your productivity with StudyBuddy. Track your sessions, collaborate with peers, and stay on top of your goals.</p>
       </div>
     </main>
+
+    <section id="about" class="about-section">
+      <div class="content-box">
+        <h2>About Study Buddy</h2>
+        <p>Study Buddy is designed to help students maintain focus and achieve their academic goals. Whether you're working on a solo project or studying with friends, our platform provides the tools you need to stay organized and productive.</p>
+        <div class="features-grid">
+          <div class="feature-item">
+            <h3>Focus Sessions</h3>
+            <p>Use our built-in timers to manage your study intervals effectively.</p>
+          </div>
+          <div class="feature-item">
+            <h3>Subject Tracking</h3>
+            <p>Keep track of all your courses and assignments in one place.</p>
+          </div>
+          <div class="feature-item">
+            <h3>Collaborative Spaces</h3>
+            <p>Connect with peers and study together in real-time.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="footer-content">
+        <p><strong>Study Buddy</strong> &copy; 2026</p>
+        <nav class="footer-nav">
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms of Service</a>
+          <a href="mailto:support@studybuddy.com">Contact Us</a>
+        </nav>
+      </div>
+    </footer>
   </div>
+
+  <script src="/static/js/particles.js"></script>
+  <script src="/static/js/aotobtn.js"></script>
 </body>
 </html>
 

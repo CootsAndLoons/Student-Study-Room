@@ -1,0 +1,129 @@
+:root {
+    --color-darkest: #184E6C;
+    --color-dark: #387EA2;
+    --color-medium: #5BA3C6;
+    --color-light: #9BCBE5;
+    --color-lightest: #DDECF6;
+    --shadow: 0 14px 35px #184E6C;
+    --radius: 10px;
+    --border-color: #1B1212;
+    --background-color: #DDECF6;
+    --nav-color: #184E6C;
+    --text-color: #1B1212;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+
+.topbar {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    padding-top: 10px;
+    padding-left: 20px;
+    padding-right: 20px;
+    position: sticky;
+    top: 15px;
+    z-index: 1000;
+    width: 100%;
+}
+
+.topbar > * {
+    pointer-events: auto;
+    background-color: var(--background-color);
+}
+
+
+.nav-left {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    padding: 0 30px;
+    height: 80px; 
+    border-radius: 40px;
+    border: 0.5px solid var(--border-color);
+    background-color: var(--background-color);
+}
+
+.nav-right {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    padding: 0 30px;
+    height: 80px; 
+    border-radius: 40px;
+    border: 0.5px solid var(--border-color);
+    background-color: var(--background-color);
+}
+
+.logo-box {
+    padding: 10px 20px;
+    font-weight: bold;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    text-decoration: none;
+}
+
+.logo-name {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--nav-color);
+}
+
+nav {
+    display: flex;
+    gap: 30px;
+    align-items: center;
+}
+
+nav a {
+    text-decoration: none;
+    color: var(--nav-color);
+    font-size: 1.1rem;
+    font-weight: 500;
+    padding: 8px 16px;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+}
+
+nav a:hover {
+    color: #000000;
+    transform: translateY(-1px);
+    text-decoration: underline;
+}
+
+.nav-right .blob-btn {
+    padding: 15px 35px;
+    margin-bottom: 0;
+    color: var(--nav-color);
+    font-size: 1.1rem;
+}
+
+@media (max-width: 900px) {
+    .nav-left, .nav-right {
+        padding: 0 15px;
+        gap: 15px;
+        height: 60px;
+    }
+    
+    .logo-name {
+        font-size: 1.2rem;
+    }
+
+    .nav-right .blob-btn {
+        padding: 10px 20px;
+        font-size: 1rem;
+    }
+    
+    img[alt="Study Buddy Logo"] {
+        height: 35px !important;
+        width: 35px !important;
+    }
+}
