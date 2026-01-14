@@ -50,6 +50,6 @@ CREATE TABLE IF NOT EXISTS study_sessions (
     FOREIGN KEY (subject_id) REFERENCES subjects(id) ON DELETE CASCADE
 );
 
-CREATE INDEX idx_daily_stats_lookup ON daily_study_stats(user_id, subject_id, study_date);
-CREATE INDEX idx_sessions_lookup ON study_sessions(user_id, subject_id, study_date);
-CREATE INDEX idx_active_sessions ON study_sessions(user_id, subject_id, end_time) WHERE end_time IS NULL;
+CREATE INDEX IF NOT EXISTS idx_daily_stats_lookup ON daily_study_stats(user_id, subject_id, study_date);
+CREATE INDEX IF NOT EXISTS idx_sessions_lookup ON study_sessions(user_id, subject_id, study_date);
+CREATE INDEX IF NOT EXISTS idx_active_sessions ON study_sessions(user_id, subject_id, end_time) WHERE end_time IS NULL;

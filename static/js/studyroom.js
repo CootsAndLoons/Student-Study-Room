@@ -16,6 +16,8 @@
   let isStudying = false;
   let myUserId = null;
   let userTimers = {}; // Track all user timers
+  // We will initialize from server
+  let hasInitialized = false;
 
   // ===== WebSocket Connection Management =====
 
@@ -65,7 +67,8 @@
   // ===== Message Handling =====
 
   function handleMessage(message) {
-    console.log("Received message:", message);
+    console.log("[DEBUG] Received message:", message);
+    console.log("[DEBUG] Current state - isStudying:", isStudying, "myUserId:", myUserId);
 
     switch (message.type) {
       case "user_list":
@@ -83,6 +86,40 @@
         break;
       case "timer_update":
         updateUserTimer(message.data.userId, message.data.seconds);
+        // If it's me, sync my local timer display just in case (e.g. initial load)
+        if (myUserId && message.data.userId === myUserId && !isStudying) {
+             myTimer = message.data.seconds;
+             myTimerEl.textContent = formatTime(myTimer);
+        }
+        break;
+      case "daily_stats":
+        // Update stats UI
+        if (myUserId && message.data.userId === myUserId) {
+            console.log("[DEBUG] Received daily_stats for me:", message.data);
+            document.getElementById("dailyTotal").textContent = message.data.totalTime;
+            document.getElementById("maxStreak").textContent = message.data.longestStreak;
+            document.getElementById("firstStart").textContent = message.data.firstStartTime;
+            if (document.getElementById("lastEnd")) {
+                document.getElementById("lastEnd").textContent = message.data.lastEndTime;
+            }
+            
+            // Handle initialization active state
+            if (!hasInitialized) {
+                console.log("[DEBUG] Initializing state from server stats. isActive:", message.data.isActive);
+                myTimerEl.textContent = formatTime(myTimer); // Ensure 0 or current is shown
+                hasInitialized = true;
+                
+                if (message.data.isActive) {
+                    console.log("[DEBUG] Server says active, starting local timer");
+                    // It's already active (e.g. refresh), so just resume local ticker without sending start_timer
+                    startTimerLocal();
+                } else {
+                    console.log("[DEBUG] Server says inactive, sending start_timer");
+                    // Not active, but user wants auto-start on entry
+                    startTimer();
+                }
+            }
+        }
         break;
       default:
         console.warn("Unknown message type:", message.type);
@@ -171,6 +208,20 @@
   }
 
   function startTimer() {
+    console.log("[DEBUG] startTimer called. Sending start_timer msg.");
+    // Notify server to start session
+    if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type: "start_timer", data: {} }));
+    }
+    startTimerLocal();
+  }
+
+  function startTimerLocal() {
+    if (isStudying) {
+        console.log("[DEBUG] startTimerLocal called but already studying. Ignoring.");
+        return;
+    }
+    console.log("[DEBUG] Starting local timer interval.");
     isStudying = true;
     resumeBtn.style.display = "none";
     pauseBtn.style.display = "inline-block";
@@ -182,8 +233,11 @@
       // Send timer update to server
       if (ws && ws.readyState === WebSocket.OPEN && myUserId) {
         const update = {
-          userId: myUserId,
-          seconds: myTimer
+           type: "timer_update",
+           data: {
+             userId: myUserId,
+             seconds: myTimer
+           }
         };
         ws.send(JSON.stringify(update));
       }
@@ -191,9 +245,15 @@
   }
 
   function pauseTimer() {
+    console.log("[DEBUG] pauseTimer called. Sending stop_timer msg.");
     isStudying = false;
     resumeBtn.style.display = "inline-block";
     pauseBtn.style.display = "none";
+
+    // Notify server to stop session
+    if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type: "stop_timer", data: {} }));
+    }
 
     if (myInterval) {
       clearInterval(myInterval);
@@ -204,7 +264,7 @@
   resumeBtn.addEventListener("click", startTimer);
   pauseBtn.addEventListener("click", pauseTimer);
 
-  // Connect to WebSocket and start timer automatically
+  // Connect to WebSocket 
   connectWebSocket();
-  startTimer();
+  // startTimer(); // Don't auto-start, wait for user action or sync
 })();
