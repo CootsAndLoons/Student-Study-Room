@@ -5,6 +5,131 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Study Room - {{.SubjectName}}</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: #f5f5f5;
+        padding: 20px;
+      }
+
+      header {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+
+      header a {
+        color: #007bff;
+        text-decoration: none;
+        font-weight: 500;
+      }
+
+      header h1 {
+        flex: 1;
+        text-align: center;
+        font-size: 24px;
+        color: #333;
+      }
+
+      #connectionStatus {
+        font-size: 14px;
+        padding: 4px 12px;
+        border-radius: 12px;
+        background: #f0f0f0;
+        font-weight: 500;
+      }
+
+      .my-timer-section {
+        background: white;
+        padding: 30px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        text-align: center;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+
+      .my-timer-section h2 {
+        font-size: 18px;
+        color: #666;
+        margin-bottom: 20px;
+      }
+
+      #myTimer {
+        font-size: 48px;
+        font-weight: bold;
+        color: #007bff;
+        margin-bottom: 20px;
+        font-family: 'Courier New', monospace;
+      }
+
+      button {
+        padding: 12px 24px;
+        font-size: 16px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 500;
+        transition: background 0.2s;
+      }
+
+      #pauseBtn {
+        background: #dc3545;
+        color: white;
+      }
+
+      #pauseBtn:hover {
+        background: #c82333;
+      }
+
+      #resumeBtn {
+        background: #28a745;
+        color: white;
+      }
+
+      #resumeBtn:hover {
+        background: #218838;
+      }
+
+      .users-section {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+
+      .users-section h3 {
+        font-size: 20px;
+        color: #333;
+        margin-bottom: 10px;
+      }
+
+      .users-section > p {
+        color: #666;
+        margin-bottom: 15px;
+        font-size: 14px;
+      }
+
+      #usersList {
+        border-top: 1px solid #e0e0e0;
+      }
+
+      #usersList p {
+        padding: 20px;
+        text-align: center;
+        color: #999;
+      }
+    </style>
   </head>
   <body>
     <header>
@@ -22,14 +147,14 @@
 
     <div class="users-section">
       <h3>{{.SubjectName}}</h3>
-      <p><span id="userCount">0</span> members Studying</p>
+      <p><span id="userCount">0</span> members studying</p>
 
       <div id="usersList">
         <p>No one is studying yet.</p>
       </div>
     </div>
+
     <script>
-      // Inline script to properly render Course template variable
       const COURSE_NAME = "{{.Course}}";
     </script>
     <script src="/static/js/studyroom.js"></script>
