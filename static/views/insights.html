@@ -15,10 +15,13 @@
     <link rel="shortcut icon" href="/static/images/favicon/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/static/images/favicon/apple-touch-icon.png" />
     <link rel="manifest" href="/static/images/favicon/site.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
       * {
-        font-family: "Open Sans", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+        font-family: "Fredoka", "Open Sans", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
       }
 
       .insights-section {
@@ -215,7 +218,8 @@
       }
 
       .settings-container {
-        background: white;
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(5px);
         border: 3px solid #111;
         border-radius: 0;
         padding: 50px;
@@ -227,6 +231,7 @@
     </style>
   </head>
   <body>
+    <canvas id="myCanvas" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none;"></canvas>
     <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
       <defs>
         <filter id="goo">
@@ -238,15 +243,55 @@
     </svg>
     <div class="frame">
       <header class="topbar">
-        <div class="topbar-left">
-          <div class="logo" aria-label="Logo"></div>
-          <strong class="topbar-left-text">Insights</strong>
+        <div class="topbar-left" style="display: flex; align-items: center; gap: 10px;">
+          <img src="/static/images/logo2.svg" alt="logo" style="height: 36px; width: 36px;">
+          <span class="logo-name" style="font-family: 'Fredoka', sans-serif; font-size: 1.2rem; font-weight: 600; color: #184E6C;">Study Buddy</span>
         </div>
         <nav class="nav">
-          <a href="/index" class="blob-btn">Landing Page</a>
-          <a href="/app" class="blob-btn">Home</a>
-          <a href="/settings" class="blob-btn">Settings</a>
-          <a href="/logout" class="blob-btn">Logout</a>
+          <a href="/index" class="blob-btn">
+            Landing
+            <span class="blob-btn__inner">
+              <span class="blob-btn__blobs">
+                <span class="blob-btn__blob"></span>
+                <span class="blob-btn__blob"></span>
+                <span class="blob-btn__blob"></span>
+                <span class="blob-btn__blob"></span>
+              </span>
+            </span>
+          </a>
+          <a href="/app" class="blob-btn">
+            Home
+            <span class="blob-btn__inner">
+              <span class="blob-btn__blobs">
+                <span class="blob-btn__blob"></span>
+                <span class="blob-btn__blob"></span>
+                <span class="blob-btn__blob"></span>
+                <span class="blob-btn__blob"></span>
+              </span>
+            </span>
+          </a>
+          <a href="/settings" class="blob-btn">
+            Settings
+            <span class="blob-btn__inner">
+              <span class="blob-btn__blobs">
+                <span class="blob-btn__blob"></span>
+                <span class="blob-btn__blob"></span>
+                <span class="blob-btn__blob"></span>
+                <span class="blob-btn__blob"></span>
+              </span>
+            </span>
+          </a>
+          <a href="/logout" class="blob-btn">
+            Logout
+            <span class="blob-btn__inner">
+              <span class="blob-btn__blobs">
+                <span class="blob-btn__blob"></span>
+                <span class="blob-btn__blob"></span>
+                <span class="blob-btn__blob"></span>
+                <span class="blob-btn__blob"></span>
+              </span>
+            </span>
+          </a>
         </nav>
         <script src="/static/js/aotobtn.js"></script>
       </header>
@@ -619,6 +664,7 @@
         initHeatmap();
       });
     </script>
+    <script src="/static/js/particles.js"></script>
   </body>
 </html>
 {{end}}
