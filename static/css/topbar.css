@@ -6,6 +6,11 @@
     --color-lightest: #DDECF6;
     --shadow: 0 14px 35px #184E6C;
     --radius: 10px;
+    --border-color: #1B1212;
+    /* Mapped from index.css for compatibility */
+    --background-color: #DDECF6;
+    --nav-color: #184E6C;
+    --text-color: #1B1212;
 }
 
 * {
@@ -14,93 +19,114 @@
     box-sizing: border-box;
 }
 
+/* Header Container - Matches 'header' in index.css */
 .topbar {
-    position: relative;
     display: grid;
-    grid-template-columns: min-content 1fr min-content;
-    gap: 10px;
+    grid-template-columns: auto 1fr auto;
     align-items: center;
-    padding: 8px 16px;
-    border: 2px solid var(--color-darkest) !important;
-    background: rgba(221, 236, 246, 0.9); /* Semi-transparent var(--color-lightest) */
-    backdrop-filter: blur(5px);
-    flex-shrink: 0;
-    overflow: hidden;
-    min-height: 48px;
+    padding-top: 10px;
+    padding-left: 20px;
+    padding-right: 20px;
+    position: sticky;
+    top: 15px;
+    z-index: 1000;
+    width: 100%;
 }
 
-.topbar-left {
+.topbar > * {
+    pointer-events: auto;
+    background-color: var(--background-color);
+}
+
+/* Identical copy from index.css */
+
+.nav-left {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+    gap: 30px;
+    padding: 0 30px;
+    height: 80px; /* Consistent height */
+    border-radius: 40px;
+    border: 0.5px solid var(--border-color);
+    background-color: var(--background-color);
 }
 
-.topbar-left-text {
-    letter-spacing: 0.2px;
-}
-
-.topbar-center {
-    /* span the full grid so it is centered relative to the whole bar */
-    grid-column: 1 / -1;
-    justify-self: center;
-    align-self: center;
-
+.nav-right {
     display: flex;
-    justify-content: center;
     align-items: center;
-    gap: 6px;
-
-    width: fit-content;
-    max-width: calc(100% - 160px);
-    /* leave room for left/right items */
-    padding: 0 6px;
-    z-index: 2;
+    gap: 30px;
+    padding: 0 30px;
+    height: 80px; /* Consistent height */
+    border-radius: 40px;
+    border: 0.5px solid var(--border-color);
+    background-color: var(--background-color);
 }
 
-@media (max-width: 700px) {
-    .topbar-center {
-        max-width: calc(100% - 120px);
-    }
-
-    .nav a {
-        width: auto;
-        padding: 0 10px;
-    }
-}
-
-.logo {
-    width: 36px;
-    height: 36px;
-    border: 2px solid var(--color-darkest);
-    border-radius: 6px;
-    position: static;
-    flex: 0 0 auto;
-}
-
-.nav {
+.logo-box {
+    padding: 10px 20px;
+    font-weight: bold;
+    border-radius: 10px;
+    /* Added display flex to ensure alignment if not present */
     display: flex;
-    justify-content: center;
-    gap: 10px;
-}
-
-.nav a {
+    align-items: center;
+    gap: 15px;
     text-decoration: none;
-    color: var(--color-darkest);
-    font-weight: 700;
-    font-size: 13px;
-    line-height: 1;
-
-    width: 76px;
-    height: 28px;
-    position: relative;
-
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--color-lightest);
 }
 
-.nav a.blob-btn {
-    background: transparent;
+.logo-name {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--nav-color);
+}
+
+nav {
+    display: flex;
+    gap: 30px;
+}
+
+nav a {
+    text-decoration: none;
+    color: var(--nav-color);
+    font-size: 1.1rem;
+    font-weight: 500;
+    padding: 8px 16px;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+}
+
+nav a:hover {
+    color: #000000;
+    transform: translateY(-1px);
+    text-decoration: underline;
+}
+
+.nav-right .blob-btn {
+    padding: 15px 35px;
+    margin-bottom: 0;
+    color: var(--nav-color);
+    font-size: 1.1rem;
+}
+
+/* Responsive Scaling from previous iteration */
+@media (max-width: 900px) {
+    .nav-left, .nav-right {
+        padding: 0 15px;
+        gap: 15px;
+        height: 60px; /* Smaller height on mobile */
+    }
+    
+    .logo-name {
+        font-size: 1.2rem;
+    }
+
+    .nav-right .blob-btn {
+        padding: 10px 20px;
+        font-size: 1rem;
+    }
+    
+    img[alt="Study Buddy Logo"] {
+        height: 35px !important;
+        width: 35px !important;
+    }
 }
