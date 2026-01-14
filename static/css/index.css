@@ -13,19 +13,27 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+    --border-color: #1B1212;
+    --background-color: #DDECF6;
+    --nav-color: #184E6C;
+    --text-color: #1B1212;
 }
 
 body {
     font-family: Arial, sans-serif;
     padding: 0px;
+    color: var(--text-color);
 }
 
 .container {
     display: grid;
     grid-template-rows: auto 1fr auto;
     min-height: 100vh;
-    border: 3px solid #000;
-    position: relative; /* Ensure it stays above canvas but allows canvas to be seen in gaps */
+    border: 3px solid var(--border-color);
+    position: relative; 
+    scroll-snap-type: y proximity;
+    overflow-y: auto;
+    height: 100vh;
 }
 
 header {
@@ -33,21 +41,23 @@ header {
     grid-template-columns: auto 1fr auto;
     align-items: center;
     padding-top: 10px;
+    padding-left: 20px;
+    padding-right: 20px;
     position: sticky;
     top: 15px;
     z-index: 1000;
+    scroll-snap-align: start;
 }
 
 header > * {
     pointer-events: auto;
-    background-color: white;
+    background-color: var(--background-color);
 }
 
 .nav-left {
     display: flex;
     align-items: center;
     gap: 30px;
-    border: 1px solid #000;
     padding: 15px 20px;
     border-radius: 25px;
 }
@@ -56,13 +66,12 @@ header > * {
     display: flex;
     align-items: center;
     gap: 30px;
-    border: 1px solid #000;
     padding: 15px 20px;
     border-radius: 25px;
+    border: 0.5px solid var(--border-color);
 }
 
 .logo-box {
-    border: 0.5px solid #000;
     padding: 10px 20px;
     font-weight: bold;
     border-radius: 10px;
@@ -75,32 +84,42 @@ nav {
 
 nav a {
     text-decoration: none;
-    color: #000;
+    color: var(--nav-color);
+}
+
+.nav-right .blob-btn {
+    padding: 10px 30px;
+    margin-bottom: 0;
+    color: var(--nav-color);
 }
 
 main {
     display: grid;
     place-items: center;
     padding: 40px;
+    min-height: 100vh;
+    background: transparent;
+    border: none;
 }
 
 .title-box {
-    border: 1px solid #000;
     padding: 40px 150px;
     text-align: center;
-    background: white;
+    background: var(--background-color);
+    border-radius: 15px;
 }
 
 footer {
-    border-top: 1px solid #000;
+    scroll-snap-align: start;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: vertical;
     padding: 40px;
     line-height: 1.6;
-    border-radius: 10px;
-    background: white;
+    border-top-left-radius: 15px;
+    border-top-right-radius: 15px;
+    background: var(--background-color);
 }
 
-/* Override blob-btn styles for header compatibility if needed */
-.nav-right .blob-btn {
-    padding: 10px 30px; /* Slimmer for nav */
-    margin-bottom: 0;
-}
+
