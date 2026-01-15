@@ -103,27 +103,31 @@
           </div>
 
           <div id="step-2" style="display: none;">
-            <h1 style="color: white;">Onboarding</h1>
+            <h1 style="color: white; text-align: center; margin-bottom: 20px;">Onboarding</h1>
+
             <div class="onboarding-container">
+
               <div class="form-section">
                 <div class="auth-field">
-                  <label for="name">Full Name</label>
-                  <input id="name" name="name" type="text" required placeholder="John Doe" />
+                  <label for="name" style="color: white; font-weight: bold;">Full Name</label>
+                  <input id="name" name="name" type="text" required placeholder="John Doe"
+                    style="background: rgba(255,255,255,0.9); border: none; padding: 12px; border-radius: 8px; width: 100%; box-sizing: border-box; margin-bottom: 15px;" />
                 </div>
 
                 <div class="auth-field">
-                  <label for="canvas_api_key">Canvas API Key</label>
-                  <input id="canvas_api_key" name="canvas_api_key" type="text" placeholder="Access Token" />
+                  <label for="canvas_api_key" style="color: white; font-weight: bold;">Canvas API Key</label>
+                  <input id="canvas_api_key" name="canvas_api_key" type="text" placeholder="Access Token"
+                    style="background: rgba(255,255,255,0.9); border: none; padding: 12px; border-radius: 8px; width: 100%; box-sizing: border-box;" />
                 </div>
 
                 {{if .Error}}
-                <div id="error-message" class="error-message" style="display: block;">{{.Error}}</div>
-                {{else}}
-                <div id="error-message" class="error-message"></div>
+                <div id="error-message" class="error-message"
+                  style="display: block; background: #ffcccc; color: #cc0000; padding: 10px; margin-top: 10px; border-radius: 5px;">
+                  {{.Error}}</div>
                 {{end}}
 
-                <div class="actions" style="margin-top: 30px; text-align: center;">
-                  <button type="submit" class="blob-btn">
+                <div class="actions" style="margin-top: 30px;">
+                  <button type="submit" class="blob-btn" style="width: 100%;">
                     Sign up
                     <span class="blob-btn__inner">
                       <span class="blob-btn__blobs">
@@ -137,74 +141,51 @@
                 </div>
               </div>
 
-              <!--Slide section-->
-              <div class="wrapper">
-                <input checked type=radio name="slider" id="slide1" />
-                <input type=radio name="slider" id="slide2" />
-                <input type=radio name="slider" id="slide3" />
-                <input type=radio name="slider" id="slide4" />
-                <input type=radio name="slider" id="slide5" />
-                <input type=radio name="slider" id="slide6" />
-                <input type=radio name="slider" id="slide7" />
+              <div class="slides-section">
+                <div class="wrapper">
+                  <input checked type="radio" name="slider" id="slide1" />
+                  <input type="radio" name="slider" id="slide2" />
+                  <input type="radio" name="slider" id="slide3" />
+                  <input type="radio" name="slider" id="slide4" />
+                  <input type="radio" name="slider" id="slide5" />
+                  <input type="radio" name="slider" id="slide6" />
+                  <input type="radio" name="slider" id="slide7" />
 
-                <div class="slider-wrapper">
-                  <div class=inner>
-                    <article>
-                      <img src="/static/images/Token-tutorial/t1.png" />
-                    </article>
-
-                    <article>
-                      <img src="/static/images/Token-tutorial/t2.png" />
-                    </article>
-
-                    <article>
-                      <img src="/static/images/Token-tutorial/t3.png" />
-                    </article>
-
-                    <article>
-                      <img src="/static/images/Token-tutorial/t4.png" />
-                    </article>
-
-                    <article>
-                      <img src="/static/images/Token-tutorial/t5.png" />
-                    </article>
-
-                    <article>
-                      <img src="/static/images/Token-tutorial/t6.png" />
-                    </article>
-
-                    <article>
-                      <img src="/static/images/Token-tutorial/t7.png" />
-                    </article>
+                  <div class="slider-wrapper">
+                    <div class="inner">
+                      <article><img src="/static/images/Token-tutorial/t1r.png" /></article>
+                      <article><img src="/static/images/Token-tutorial/t2r.png" /></article>
+                      <article><img src="/static/images/Token-tutorial/t3r.png" /></article>
+                      <article><img src="/static/images/Token-tutorial/t4r.png" /></article>
+                      <article><img src="/static/images/Token-tutorial/t5r.png" /></article>
+                      <article><img src="/static/images/Token-tutorial/t6r.png" /></article>
+                      <article><img src="/static/images/Token-tutorial/t7r.png" /></article>
+                    </div>
                   </div>
-                  <!-- .inner -->
-                </div>
-                <!-- .slider-wrapper -->
 
-                <div class="slider-prev-next-control">
-                  <label for=slide1></label>
-                  <label for=slide2></label>
-                  <label for=slide3></label>
-                  <label for=slide4></label>
-                  <label for=slide5></label>
-                  <label for=slide6></label>
-                  <label for=slide7></label>
-                </div>
-                <!-- .slider-prev-next-control -->
+                  <div class="slider-prev-next-control">
+                    <label for="slide1"></label>
+                    <label for="slide2"></label>
+                    <label for="slide3"></label>
+                    <label for="slide4"></label>
+                    <label for="slide5"></label>
+                    <label for="slide6"></label>
+                    <label for="slide7"></label>
+                  </div>
 
-                <div class="slider-dot-control">
-                  <label for=slide1></label>
-                  <label for=slide2></label>
-                  <label for=slide3></label>
-                  <label for=slide4></label>
-                  <label for=slide5></label>
-                  <label for=slide6></label>
-                  <label for=slide7></label>
+                  <div class="slider-dot-control">
+                    <label for="slide1"></label>
+                    <label for="slide2"></label>
+                    <label for="slide3"></label>
+                    <label for="slide4"></label>
+                    <label for="slide5"></label>
+                    <label for="slide6"></label>
+                    <label for="slide7"></label>
+                  </div>
                 </div>
-                <!-- .slider-dot-control -->
               </div>
+
             </div>
-          </div>
           </div>
         </form>
       </section>
