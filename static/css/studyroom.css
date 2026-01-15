@@ -1,34 +1,328 @@
+* {
+  font-family: "Open Sans", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+}
+
+#connectionStatus {
+  font-size: 14px;
+  padding: 6px 16px;
+  border-radius: 20px;
+  background: #9dd6f5;
+  font-weight: 600;
+  color: #184E6C;
+  display: inline-block;
+  margin-left: 20px;
+}
+
+#connectionStatus.connected {
+  background: #9BCBE5;
+  color: #184E6C;
+}
+
+h1 {
+  font-size: 48px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #184e6c 0%, #2875a6 50%, #4fa8d6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-align: center;
+  margin-top: 0;
+  margin-bottom: 30px;
+  letter-spacing: -1px;
+  text-transform: uppercase;
+  position: relative;
+  animation: shimmer 3s ease-in-out infinite;
+  background-size: 200% auto;
+}
+
+@keyframes shimmer {
+  0%, 100% {
+    background-position: 0% center;
+  }
+  50% {
+    background-position: 100% center;
+  }
+}
+
+.settings-container {
+  background: white;
+  border: 3px solid #111;
+  border-radius: 0;
+  padding: 50px;
+  max-width: 1200px;
+  width: 100%;
+  margin: 20px auto;
+  box-shadow: 0 14px 35px rgba(0, 0, 0, 0.12);
+}
+
+.my-timer-section {
+  background: white;
+  padding: 40px;
+  border-radius: 8px;
+  margin-bottom: 30px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border: 2px solid rgba(40, 117, 166, 0.3);
+  transition: transform 0.2s ease, border-color 0.3s ease;
+}
+
+.my-timer-section:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 4px 12px rgba(40, 117, 166, 0.3);
+  border-color: rgba(40, 117, 166, 0.6);
+}
+
+.my-timer-section h2 {
+  font-size: 20px;
+  font-weight: 700;
+  color: #2875a6;
+  margin-bottom: 20px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+#myTimer {
+  font-size: 64px;
+  font-weight: 800;
+  color: #184E6C;
+  margin-bottom: 25px;
+  font-family: "Courier New", monospace;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+button {
+  padding: 14px 32px;
+  font-size: 16px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin: 0 8px;
+}
+
+#pauseBtn {
+  background: #2875a6;
+  color: white;
+}
+
+#pauseBtn:hover {
+  background: #184e6c;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(40, 117, 166, 0.4);
+}
+
+#resumeBtn {
+  background: #4fa8d6;
+  color: white;
+}
+
+#resumeBtn:hover {
+  background: #2875a6;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(79, 168, 214, 0.4);
+}
+
+.timer-stats {
+  margin-top: 30px;
+  border-top: 2px solid #9dd6f5;
+  padding-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 20px;
+  font-size: 0.9em;
+}
+
+.timer-stat {
+  text-align: center;
+}
+
+.timer-stat-label {
+  color: #666;
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+
+.timer-stat-value {
+  font-weight: 700;
+  color: #184E6C;
+  font-size: 20px;
+}
+
+.users-section {
+  background: white;
+  padding: 30px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border: 2px solid rgba(40, 117, 166, 0.3);
+}
+
+.users-section h3 {
+  font-size: 24px;
+  font-weight: 700;
+  color: #2875a6;
+  margin-bottom: 15px;
+  border-bottom: 3px solid #4fa8d6;
+  padding-bottom: 8px;
+  display: inline-block;
+}
+
+.users-section > p {
+  color: #666;
+  margin-bottom: 20px;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.users-section > p span {
+  color: #184E6C;
+  font-weight: 700;
+  font-size: 18px;
+}
+
+#usersList {
+  border-top: 2px solid #9dd6f5;
+  padding-top: 15px;
+}
+
+#usersList p {
+  padding: 20px;
+  text-align: center;
+  color: #999;
+  font-style: italic;
+}
+
+.section-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #2875a6;
+  margin-bottom: 15px;
+  border-bottom: 3px solid #4fa8d6;
+  padding-bottom: 8px;
+  display: inline-block;
+}
+
+/* User Card Styles */
+.user-card {
+  background: #f8f9fa;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 12px;
+  border: 2px solid #e0e0e0;
+  transition: all 0.3s ease;
+}
+
+.user-card:hover {
+  border-color: #4fa8d6;
+  box-shadow: 0 4px 12px rgba(79, 168, 214, 0.2);
+}
+
+.user-card-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.user-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #4fa8d6;
+}
+
+.user-info {
+  flex: 1;
+}
+
+.user-name {
+  font-weight: 700;
+  font-size: 18px;
+  color: #184E6C;
+  margin-bottom: 5px;
+}
+
+.user-timer {
+  color: #2875a6;
+  font-size: 24px;
+  font-family: 'Courier New', monospace;
+  font-weight: 700;
+}
+
+.stats-toggle-btn {
+  padding: 8px 16px;
+  background: linear-gradient(135deg, #184e6c 0%, #2875a6 50%, #4fa8d6 100%);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  transition: all 0.3s ease;
+}
+
+.stats-toggle-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(40, 117, 166, 0.4);
+}
+
+.user-stats {
+  margin-top: 15px;
+  padding-top: 15px;
+  border-top: 2px solid #e0e0e0;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.stat-item {
+  text-align: center;
+  padding: 10px;
+  background: white;
+  border-radius: 8px;
+  border: 1px solid #e0e0e0;
+}
+
+.stat-label {
+  color: #666;
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  margin-bottom: 5px;
+}
+
+.stat-value {
+  font-weight: 700;
+  color: #184E6C;
+  font-size: 16px;
+  font-family: 'Courier New', monospace;
+}
+
 .frame {
     width: 100%;
     height: 100%;
     margin: 0;
     padding: 14px;
     border: 6px solid #184E6C;
-    /* using --color-darkest from topbar.css/app.css manually as var might not work if not defined in root here, but studyroom.html has app.css so vars should work? */
-    /* actually let's use vars if possible, but fallback to hex.
-       settings.css uses var(--ink) which is #111.
-       app.css uses --color-darkest: #184E6C.
-       The user wants it like settings.html.
-       Settings.html uses settings.css which defines --ink.
-       Studyroom uses app.css.
-       Let's stick to app.css theme colors for consistency with Home page, or usage of settings style?
-       User said "like the second picture" (Settings).
-       Settings uses var(--ink) (#111 blackish).
-       App uses #184E6C (Dark Blue).
-       I will use var(--color-darkest) to match the app theme but keep the structure of settings.
-    */
     border: 6px solid var(--color-darkest, #184E6C);
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
-    /* ensure padding doesn't overflow */
 }
 
 /* Ensure body takes full height for frame to fill */
 body {
     height: 100vh;
     overflow: hidden;
-    /* Prevent double scrollbars if frame has height 100% */
 }
 
 /* Adjust main container to scroll within frame if needed */
@@ -37,5 +331,4 @@ body {
     overflow-y: auto;
     width: 100%;
     padding: 20px;
-    /* add some padding inside frame */
 }

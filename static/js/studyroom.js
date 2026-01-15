@@ -101,7 +101,21 @@
         break;
       case "daily_stats":
         // Update stats UI
-        if (myUserId && message.data.userId === myUserId) {
+        const userId = message.data.userId;
+        
+        // Update stats for any user (me or others)
+        const totalEl = document.getElementById(`total-${userId}`);
+        const streakEl = document.getElementById(`streak-${userId}`);
+        const startEl = document.getElementById(`start-${userId}`);
+        const endEl = document.getElementById(`end-${userId}`);
+        
+        if (totalEl) totalEl.textContent = message.data.totalTime;
+        if (streakEl) streakEl.textContent = message.data.longestStreak;
+        if (startEl) startEl.textContent = message.data.firstStartTime;
+        if (endEl) endEl.textContent = message.data.lastEndTime;
+        
+        // Also update my personal stats section if it's me
+        if (myUserId && userId === myUserId) {
           console.log("[DEBUG] Received daily_stats for me:", message.data);
           document.getElementById("dailyTotal").textContent =
             message.data.totalTime;
@@ -151,15 +165,51 @@
 
   function createUserCard(user) {
     const timerValue = userTimers[user.userId] || 0;
+    const profilePic = user.profilePicture || '/static/images/cat1.jpeg';
     return `
-      <div data-user-id="${
-        user.userId
-      }" style="padding: 10px; border-bottom: 1px solid #ccc;">
-        <div style="font-weight: bold;">${user.userName}</div>
-        <div style="color: #007bff; font-size: 1.1em; font-family: 'Courier New', monospace;" data-timer="${
-          user.userId
-        }">
-          ${formatTime(timerValue)}
+      <div class="user-card" data-user-id="${user.userId}">
+        <div class="user-card-header">
+          <img src="${profilePic}" alt="${user.userName}" class="user-avatar" />
+          <div class="user-info">
+            <div class="user-name">${user.userName}</div>
+            <div class="user-timer" data-timer="${user.userId}">${formatTime(timerValue)}</div>
+          </div>
+          <div class="voltage-button">
+            <button onclick="toggleUserStats('${user.userId}')">
+              STATS
+            </button>
+            <svg version="1.1" xmlns="http://www.w3.org/2000/svg" x="0px" y="0px" viewBox="0 0 234.6 61.3" preserveAspectRatio="none" xml:space="preserve">
+              <path class="line-1" d="M0,15.3c0,0,48.6-5.7,87.9-3.7s81.8,12.9,146.7,0"/>
+              <path class="line-2" d="M0,34.3c0,0,48.6,5.7,87.9,3.7s81.8-12.9,146.7,0"/>
+            </svg>
+            <div class="dots">
+              <div class="dot dot-1"></div>
+              <div class="dot dot-2"></div>
+              <div class="dot dot-3"></div>
+              <div class="dot dot-4"></div>
+              <div class="dot dot-5"></div>
+            </div>
+          </div>
+        </div>
+        <div class="user-stats" id="stats-${user.userId}" style="display: none;">
+          <div class="stats-grid">
+            <div class="stat-item">
+              <div class="stat-label">Total Today</div>
+              <div class="stat-value" id="total-${user.userId}">--:--:--</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label">Max Streak</div>
+              <div class="stat-value" id="streak-${user.userId}">--:--:--</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label">Started</div>
+              <div class="stat-value" id="start-${user.userId}">--:--</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label">Last End</div>
+              <div class="stat-value" id="end-${user.userId}">--:--</div>
+            </div>
+          </div>
         </div>
       </div>
     `;
@@ -221,6 +271,28 @@
       "0"
     )}:${String(s).padStart(2, "0")}`;
   }
+
+  // Make toggleUserStats globally accessible
+  window.toggleUserStats = function(userId) {
+    const statsDiv = document.getElementById(`stats-${userId}`);
+    const btn = statsDiv.closest('.user-card').querySelector('.voltage-button button');
+    
+    if (statsDiv.style.display === 'none') {
+      statsDiv.style.display = 'block';
+      btn.textContent = 'HIDE';
+      
+      // Request stats from server if we don't have them yet
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ 
+          type: 'request_user_stats', 
+          data: { userId: userId } 
+        }));
+      }
+    } else {
+      statsDiv.style.display = 'none';
+      btn.textContent = 'STATS';
+    }
+  };
 
   function startTimer() {
     console.log("[DEBUG] startTimer called. Sending start_timer msg.");

@@ -218,6 +218,254 @@
         padding-bottom: 8px;
         display: inline-block;
       }
+
+      /* User Card Styles */
+      .user-card {
+        background: #f8f9fa;
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 12px;
+        border: 2px solid #e0e0e0;
+        transition: all 0.3s ease;
+      }
+
+      .user-card:hover {
+        border-color: #4fa8d6;
+        box-shadow: 0 4px 12px rgba(79, 168, 214, 0.2);
+      }
+
+      .user-card-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+
+      .user-avatar {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid #4fa8d6;
+      }
+
+      .user-info {
+        flex: 1;
+      }
+
+      .user-name {
+        font-weight: 700;
+        font-size: 18px;
+        color: #184E6C;
+        margin-bottom: 5px;
+      }
+
+      .user-timer {
+        color: #2875a6;
+        font-size: 24px;
+        font-family: 'Courier New', monospace;
+        font-weight: 700;
+      }
+
+      .stats-toggle-btn {
+        padding: 8px 16px;
+        background: linear-gradient(135deg, #184e6c 0%, #2875a6 50%, #4fa8d6 100%);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 14px;
+        transition: all 0.3s ease;
+      }
+
+      .stats-toggle-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(40, 117, 166, 0.4);
+      }
+
+      .user-stats {
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 2px solid #e0e0e0;
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+
+      .stat-item {
+        text-align: center;
+        padding: 10px;
+        background: white;
+        border-radius: 8px;
+        border: 1px solid #e0e0e0;
+      }
+
+      .stat-label {
+        color: #666;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 11px;
+        letter-spacing: 0.5px;
+        margin-bottom: 5px;
+      }
+
+      .stat-value {
+        font-weight: 700;
+        color: #184E6C;
+        font-size: 16px;
+        font-family: 'Courier New', monospace;
+      }
+
+      /* Voltage Button Styles */
+      .voltage-button {
+        position: relative;
+      }
+
+      .voltage-button button {
+        color: white;
+        background: #0D1127;
+        padding: 0.6rem 1.5rem;
+        border-radius: 5rem;
+        border: 3px solid #5978F3;
+        font-size: 0.9rem;
+        line-height: 1em;
+        letter-spacing: 0.075em;
+        transition: background 0.3s;
+        font-weight: 600;
+      }
+
+      .voltage-button button:hover {
+        cursor: pointer;
+        background: #0F1C53;
+      }
+
+      .voltage-button button:hover + svg, .voltage-button button:hover + svg + .dots {
+        opacity: 1;
+      }
+
+      .voltage-button svg {
+        display: block;
+        position: absolute;
+        top: -0.75em;
+        left: -0.25em;
+        width: calc(100% + 0.5em);
+        height: calc(100% + 1.5em);
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.4s;
+        transition-delay: 0.1s;
+      }
+
+      .voltage-button svg path {
+        stroke-dasharray: 100;
+        filter: url("#glow");
+      }
+
+      .voltage-button svg path.line-1 {
+        stroke: #f6de8d;
+        stroke-dashoffset: 0;
+        animation: spark-1 3s linear infinite;
+      }
+
+      .voltage-button svg path.line-2 {
+        stroke: #6bfeff;
+        stroke-dashoffset: 500;
+        animation: spark-2 3s linear infinite;
+      }
+
+      .voltage-button .dots {
+        opacity: 0;
+        transition: opacity 0.3s;
+        transition-delay: 0.4s;
+      }
+
+      .voltage-button .dots .dot {
+        width: 1rem;
+        height: 1rem;
+        background: white;
+        border-radius: 100%;
+        position: absolute;
+        opacity: 0;
+      }
+
+      .voltage-button .dots .dot-1 {
+        top: 0;
+        left: 20%;
+        animation: fly-up 3s linear infinite;
+      }
+
+      .voltage-button .dots .dot-2 {
+        top: 0;
+        left: 55%;
+        animation: fly-up 3s linear infinite;
+        animation-delay: 0.5s;
+      }
+
+      .voltage-button .dots .dot-3 {
+        top: 0;
+        left: 80%;
+        animation: fly-up 3s linear infinite;
+        animation-delay: 1s;
+      }
+
+      .voltage-button .dots .dot-4 {
+        bottom: 0;
+        left: 30%;
+        animation: fly-down 3s linear infinite;
+        animation-delay: 2.5s;
+      }
+
+      .voltage-button .dots .dot-5 {
+        bottom: 0;
+        left: 65%;
+        animation: fly-down 3s linear infinite;
+        animation-delay: 1.5s;
+      }
+
+      @keyframes spark-1 {
+        to {
+          stroke-dashoffset: -1000;
+        }
+      }
+
+      @keyframes spark-2 {
+        to {
+          stroke-dashoffset: -500;
+        }
+      }
+
+      @keyframes fly-up {
+        0% {
+          opacity: 0;
+          transform: translateY(0) scale(0.2);
+        }
+        5% {
+          opacity: 1;
+          transform: translateY(-1.5rem) scale(0.4);
+        }
+        10%, 100% {
+          opacity: 0;
+          transform: translateY(-3rem) scale(0.2);
+        }
+      }
+
+      @keyframes fly-down {
+        0% {
+          opacity: 0;
+          transform: translateY(0) scale(0.2);
+        }
+        5% {
+          opacity: 1;
+          transform: translateY(1.5rem) scale(0.4);
+        }
+        10%, 100% {
+          opacity: 0;
+          transform: translateY(3rem) scale(0.2);
+        }
+      }
     </style>
   </head>
   <body>
@@ -229,6 +477,13 @@
           <feGaussianBlur in="SourceGraphic" result="blur" stdDeviation="10"/>
           <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 21 -7" result="goo"/>
           <feBlend in2="goo" in="SourceGraphic" result="mix"/>
+        </filter>
+        <filter id="glow">
+          <feGaussianBlur stdDeviation="10" result="coloredBlur"/>
+          <feMerge>
+            <feMergeNode in="coloredBlur"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
         </filter>
       </defs>
     </svg>
@@ -273,25 +528,6 @@
             <div>
               <button id="resumeBtn" style="display: none">Resume</button>
               <button id="pauseBtn">Pause</button>
-            </div>
-
-            <div class="timer-stats">
-              <div class="timer-stat">
-                <div class="timer-stat-label">Total Today</div>
-                <div class="timer-stat-value" id="dailyTotal">0:00:00</div>
-              </div>
-              <div class="timer-stat">
-                <div class="timer-stat-label">Max Streak</div>
-                <div class="timer-stat-value" id="maxStreak">0:00:00</div>
-              </div>
-              <div class="timer-stat">
-                <div class="timer-stat-label">Started</div>
-                <div class="timer-stat-value" id="firstStart">--:--</div>
-              </div>
-              <div class="timer-stat">
-                <div class="timer-stat-label">Last End</div>
-                <div class="timer-stat-value" id="lastEnd">--:--</div>
-              </div>
             </div>
           </div>
 
