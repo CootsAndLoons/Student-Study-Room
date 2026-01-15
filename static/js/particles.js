@@ -14,7 +14,7 @@ const mouse = {
 }
 
 const context = canvas.getContext('2d');
-const forceRadius = 150;
+const forceRadius = 100;
 const forceStrength = 100;
 const maxVelocity = 4;
 
