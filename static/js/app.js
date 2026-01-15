@@ -57,8 +57,13 @@ form.addEventListener("submit", async (e) => {
       dialog.close();
       form.reset();
     } else {
-      const error = await response.text();
-      console.log(`Error: ${error}`);
+      const errorText = await response.text();
+      if (response.status === 409) {
+        alert("Subject name has to be unique. Please use a different name.");
+      } else {
+        alert("Failed to add subject: " + errorText);
+      }
+      return;
     }
   } catch (error) {
     console.log(`Network error: ${error.message}`);
