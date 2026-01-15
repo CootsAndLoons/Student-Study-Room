@@ -174,22 +174,9 @@
             <div class="user-name">${user.userName}</div>
             <div class="user-timer" data-timer="${user.userId}">${formatTime(timerValue)}</div>
           </div>
-          <div class="voltage-button">
-            <button onclick="toggleUserStats('${user.userId}')">
-              STATS
-            </button>
-            <svg version="1.1" xmlns="http://www.w3.org/2000/svg" x="0px" y="0px" viewBox="0 0 234.6 61.3" preserveAspectRatio="none" xml:space="preserve">
-              <path class="line-1" d="M0,15.3c0,0,48.6-5.7,87.9-3.7s81.8,12.9,146.7,0"/>
-              <path class="line-2" d="M0,34.3c0,0,48.6,5.7,87.9,3.7s81.8-12.9,146.7,0"/>
-            </svg>
-            <div class="dots">
-              <div class="dot dot-1"></div>
-              <div class="dot dot-2"></div>
-              <div class="dot dot-3"></div>
-              <div class="dot dot-4"></div>
-              <div class="dot dot-5"></div>
-            </div>
-          </div>
+          <button class="stats-toggle-btn" onclick="toggleUserStats('${user.userId}')">
+            📊 Stats
+          </button>
         </div>
         <div class="user-stats" id="stats-${user.userId}" style="display: none;">
           <div class="stats-grid">
@@ -275,11 +262,11 @@
   // Make toggleUserStats globally accessible
   window.toggleUserStats = function(userId) {
     const statsDiv = document.getElementById(`stats-${userId}`);
-    const btn = statsDiv.closest('.user-card').querySelector('.voltage-button button');
+    const btn = statsDiv.closest('.user-card').querySelector('.stats-toggle-btn');
     
     if (statsDiv.style.display === 'none') {
       statsDiv.style.display = 'block';
-      btn.textContent = 'HIDE';
+      btn.textContent = '📊 Hide Stats';
       
       // Request stats from server if we don't have them yet
       if (ws && ws.readyState === WebSocket.OPEN) {
@@ -290,7 +277,7 @@
       }
     } else {
       statsDiv.style.display = 'none';
-      btn.textContent = 'STATS';
+      btn.textContent = '📊 Stats';
     }
   };
 

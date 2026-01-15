@@ -101,6 +101,23 @@ button {
   text-transform: uppercase;
   letter-spacing: 0.5px;
   margin: 0 8px;
+  background: #2875a6;
+  color: white;
+}
+
+button:disabled {
+  pointer-events: none;
+}
+
+button:hover {
+  background: #184e6c;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(40, 117, 166, 0.4);
+}
+
+button:active {
+  box-shadow: none;
+  transform: translateY(0);
 }
 
 #pauseBtn {
@@ -256,19 +273,36 @@ button {
 
 .stats-toggle-btn {
   padding: 8px 16px;
-  background: linear-gradient(135deg, #184e6c 0%, #2875a6 50%, #4fa8d6 100%);
+  background: #2875a6;
   color: white;
   border: none;
-  border-radius: 6px;
+  border-radius: 8px;
   cursor: pointer;
   font-weight: 600;
   font-size: 14px;
   transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  text-decoration: none;
+  outline: none;
+  box-shadow: none;
+}
+
+.stats-toggle-btn:disabled {
+  pointer-events: none;
 }
 
 .stats-toggle-btn:hover {
+  background: #184e6c;
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(40, 117, 166, 0.4);
+  text-decoration: none;
+}
+
+.stats-toggle-btn:active {
+  box-shadow: none;
+  transform: translateY(0);
+  text-decoration: none;
 }
 
 .user-stats {
