@@ -40,3 +40,15 @@ func GetUserSubjects(db *sqlx.DB, userID int) ([]Subject, error) {
 
 	return subjects, nil
 }
+
+func GetSubjectByID(db *sqlx.DB, subjectID int) (*Subject, error) {
+	query := `SELECT * FROM subjects WHERE id = ?`
+
+	var subject Subject
+	err := db.Get(&subject, query, subjectID)
+	if err != nil {
+		return nil, err
+	}
+
+	return &subject, nil
+}

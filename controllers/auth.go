@@ -21,7 +21,9 @@ func (hf *HandlerFactory) ShowSignupHandler(w http.ResponseWriter, r *http.Reque
 func (hf *HandlerFactory) SignUp(w http.ResponseWriter, r *http.Request) {
 	fmt.Println("Signup attempt")
 	if err := r.ParseForm(); err != nil {
-		http.Error(w, "Failed to parse form", http.StatusBadRequest)
+		hf.Render(w, "signup", map[string]interface{}{
+			"Error": "Failed to parse form",
+		})
 		return
 	}
 	name := r.FormValue("name")
@@ -32,17 +34,37 @@ func (hf *HandlerFactory) SignUp(w http.ResponseWriter, r *http.Request) {
 	encryptedPassword, err := encryptPassword(password)
 	if err != nil {
 		hf.Logger.Error("Can't encrypt password", err)
+		hf.Render(w, "signup", map[string]interface{}{
+			"Error": "Internal server error",
+			"Name":  name,
+			"Email": email,
+		})
+		return
 	}
 	encryptedAPIKey, err := encryptAPIKey(canvas_api_key)
 	if err != nil {
 		hf.Logger.Error("Can't encrypt API key", err)
+		hf.Render(w, "signup", map[string]interface{}{
+			"Error": "Internal server error",
+			"Name":  name,
+			"Email": email,
+		})
+		return
 	}
 
 	err = models.CreateUser(hf.DB, name, email, encryptedPassword, encryptedAPIKey)
 	if err != nil {
 		hf.Logger.Error("Can't create user", err)
+		hf.Render(w, "signup", map[string]interface{}{
+			"Error": "Could not create user. Email might be taken.",
+			"Name":  name,
+			"Email": email,
+		})
+		return
 	}
 
+	// Success
+	http.Redirect(w, r, "/login", http.StatusSeeOther)
 }
 
 func (hf *HandlerFactory) ShowLoginHandler(w http.ResponseWriter, r *http.Request) {
