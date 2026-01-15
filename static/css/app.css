@@ -76,8 +76,10 @@ button:active {
 
 #subjectsList {
   width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: 1fr;
   gap: 1.25rem;
   padding: 1rem 0;
   text-align: center;
@@ -192,15 +194,14 @@ input:focus {
   /* Maintain background consistency */
 }
 
-/* Ensure container scrolls within frame */
+/* Ensure container uses full width */
 .containerapp {
-  overflow-y: auto;
   width: 100%;
 }
 
-/* Ensure body doesn't double scroll */
+/* Allow page to scroll normally */
 body {
-  overflow: hidden;
+  overflow-y: auto;
 }
 
 @media (max-width: 768px) {
