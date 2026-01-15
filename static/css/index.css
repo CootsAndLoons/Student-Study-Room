@@ -204,3 +204,71 @@ footer {
 }
 
 
+
+@media (max-width: 768px) {
+    header {
+        grid-template-columns: 1fr;
+        height: auto;
+        gap: 15px;
+        padding: 15px;
+        position: relative;
+    }
+
+    .nav-left, .nav-right {
+        flex-direction: column;
+        height: auto;
+        width: 100%;
+        padding: 15px;
+        gap: 15px;
+    }
+
+    .logo-box {
+        order: -1;
+        width: 100%;
+        text-align: center;
+    }
+
+    nav {
+        flex-direction: column;
+        gap: 10px;
+        width: 100%;
+        text-align: center;
+    }
+
+    nav a {
+        display: block;
+        padding: 10px;
+    }
+
+    main {
+        padding: 20px 10px;
+    }
+
+    .title-box {
+        padding: 30px 20px;
+        width: 100%;
+    }
+
+    .about-section {
+        padding: 0 10px 40px 10px;
+    }
+
+    .about-section .content-box {
+        padding: 30px 20px;
+    }
+
+    .about-section h2 {
+        font-size: 1.8rem;
+    }
+
+    .footer-content {
+        flex-direction: column;
+        text-align: center;
+        gap: 30px;
+    }
+    
+    .footer-nav {
+         flex-direction: column;
+         gap: 15px;
+    }
+}

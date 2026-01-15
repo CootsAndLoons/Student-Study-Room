@@ -3,6 +3,7 @@ package controllers
 import (
 	"encoding/json"
 	"net/http"
+	"strings"
 	"studentStudyRoom/customContext"
 	"studentStudyRoom/models"
 )
@@ -45,11 +46,16 @@ func (hf *HandlerFactory) AddSubject(w http.ResponseWriter, r *http.Request) {
 
 	subject, err := models.AddUserSubject(hf.DB, user.ID, data.Name)
 	if err != nil {
+		if strings.Contains(err.Error(), "UNIQUE constraint failed") {
+			http.Error(w, "Subject name has to be unique", http.StatusConflict)
+			return
+		}
 		http.Error(w, "Failed to add subject", http.StatusInternalServerError)
 		return
 	}
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(*subject)
+
 }
 
 /*

@@ -64,6 +64,30 @@
         <div class="settings-container">
           <h1>Insights</h1>
 
+          <!-- Period Tabs -->
+          <div class="period-tabs">
+            <button class="period-tab active" data-period="day">Day</button>
+            <button class="period-tab" data-period="week">Week</button>
+            <button class="period-tab" data-period="month">Month</button>
+            <button class="period-tab" data-period="year">Year</button>
+            <button class="period-tab" data-period="custom">Period</button>
+          </div>
+
+          <!-- Custom Period Selector (shown only when Period tab is active) -->
+          <div class="custom-period-selector" id="customPeriodSelector" style="display: none;">
+            <div class="date-inputs-inline">
+              <div class="date-input-group">
+                <label for="customStartDate">Start Date</label>
+                <input type="date" id="customStartDate" class="date-input">
+              </div>
+              <div class="date-input-group">
+                <label for="customEndDate">End Date</label>
+                <input type="date" id="customEndDate" class="date-input">
+              </div>
+              <button id="applyCustomPeriod" class="analyze-btn">Apply</button>
+            </div>
+          </div>
+
           <!-- Statistics Cards -->
           <div class="stats-row">
             <div class="stat-card">
@@ -83,7 +107,7 @@
             </div>
             <div class="stat-card">
               <div class="stat-value" id="currentStreak">0</div>
-              <div class="stat-label">Day Streak</div>
+              <div class="stat-label">Highest Streak</div>
               <div class="stat-comparison" id="streakMessage"></div>
             </div>
           </div>
@@ -92,21 +116,11 @@
 
           <!-- Date Range Selector Section -->
           <div class="insights-section">
-            <div class="section-title">Custom Date Range Analysis</div>
+            <div class="section-title">Subject Breakdown</div>
             <div class="date-range-container">
-              <div class="date-range-header">
-                <div class="date-inputs">
-                  <div class="date-input-group">
-                    <label for="startDate">Start Date</label>
-                    <input type="date" id="startDate" class="date-input">
-                  </div>
-                  <div class="date-input-group">
-                    <label for="endDate">End Date</label>
-                    <input type="date" id="endDate" class="date-input">
-                  </div>
-                  <button id="analyzeDateRange" class="analyze-btn">Analyze</button>
-                </div>
-              </div>
+              <!-- Hidden date inputs for JavaScript functionality -->
+              <input type="date" id="startDate" style="display: none;">
+              <input type="date" id="endDate" style="display: none;">
               
               <div id="dateRangeResults" class="date-range-results" style="display: none;">
                 <div class="results-header">
@@ -129,7 +143,7 @@
 
           <!-- Study Time Graph -->
           <div class="insights-section">
-            <div class="section-title">Weekly Study Time</div>
+            <div class="section-title" id="chartSectionTitle">Weekly Study Time</div>
             <div class="chart-container">
               <canvas id="studyChart"></canvas>
             </div>
@@ -138,7 +152,7 @@
           <div class="divider"></div>
 
           <!-- Study Heatmap -->
-          <div class="insights-section">
+          <div class="insights-section" id="heatmapSection">
             <div class="section-title">Study Heatmap - Full Year</div>
             <div class="heatmap-container">
               <div class="heatmap-header">

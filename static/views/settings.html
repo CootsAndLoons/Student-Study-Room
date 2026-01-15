@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="/static/css/button.css" />
     <link rel="stylesheet" href="/static/css/topbar.css" />
     <link rel="stylesheet" href="/static/css/settings.css" />
+    <link rel="stylesheet" href="/static/css/switch.css" />
     <link
       href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
       rel="stylesheet"
@@ -164,6 +165,25 @@
           <div class="divider"></div>
 
           <div class="settings-section">
+            <div class="section-title">Preferences</div>
+            <div class="info-row">
+              <div class="info-content">
+                <div class="info-label">Enable Leaderboard</div>
+                <div class="info-value">Show weekly study leaderboard</div>
+              </div>
+              <!-- From Uiverse.io by ErzenXz --> 
+              <label class="toggle-switch">
+                <input type="checkbox">
+                <div class="toggle-switch-background">
+                  <div class="toggle-switch-handle"></div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="settings-section">
             <button class="button-39 danger" onclick="deleteAccount()">
               Delete Account
             </button>
@@ -265,12 +285,6 @@
     >
       <div class="pic-modal-content" onclick="event.stopPropagation()">
         <h2 class="pic-modal-title">Change Password</h2>
-        <input
-          type="password"
-          id="oldPasswordInput"
-          class="modal-input"
-          placeholder="Enter old password"
-        />
         <input
           type="password"
           id="passwordInput"

@@ -2,6 +2,7 @@ package controllers
 
 import (
 	"net/http"
+	"strconv"
 	"studentStudyRoom/customContext"
 	"studentStudyRoom/models"
 )
@@ -15,18 +16,16 @@ func (hf *HandlerFactory) ShowStudyRoomHandler(w http.ResponseWriter, r *http.Re
 		return
 	}
 
-	subjects, err := models.GetUserSubjects(hf.DB, user.ID)
+	subjectID, err := strconv.Atoi(r.URL.Query().Get("subject"))
 	if err != nil {
-		hf.Logger.Error("Problem getting subjects", err)
-		http.Error(w, "Failed to load subjects", http.StatusInternalServerError)
+		hf.Logger.Error("Ivanlid subjectID, not given int", err)
 		return
 	}
-	//	this is wrong
-	var subjectName string
-	if len(subjects) > 0 {
-		subjectName = subjects[0].Name
-	} else {
-		subjectName = "No Subject"
+
+	subject, err := models.GetSubjectByID(hf.DB, int(subjectID))
+	if err != nil {
+		hf.Logger.Error("Invalid subject, can't get subject", err)
+		return
 	}
 
 	data := struct {
@@ -35,7 +34,7 @@ func (hf *HandlerFactory) ShowStudyRoomHandler(w http.ResponseWriter, r *http.Re
 		UserID      int
 		UserName    string
 	}{
-		SubjectName: subjectName,
+		SubjectName: subject.Name,
 		Course:      courseName,
 		UserID:      user.ID,
 		UserName:    user.Name,

@@ -1,10 +1,12 @@
 CREATE TABLE IF NOT EXISTS "users" (
-	"id"	INTEGER NOT NULL,
-	"name" TEXT NOT NULL,
-	"email"	TEXT NOT NULL,
-	"password"	TEXT NOT NULL,
-	"canvas_api_key"	TEXT NOT NULL,
-	PRIMARY KEY("id")
+	id	INTEGER NOT NULL,
+	name TEXT NOT NULL,
+	email	TEXT NOT NULL,
+	password	TEXT NOT NULL,
+	canvas_api_key	TEXT NOT NULL,
+	PRIMARY KEY("id"),
+    /* add the canvas_api_key to the unique for production */
+    UNIQUE(email)
 );
 
 CREATE TABLE IF NOT EXISTS courses (
@@ -20,7 +22,8 @@ CREATE TABLE IF NOT EXISTS subjects (
     id INTEGER PRIMARY KEY,
     user_id INTEGER NOT NULL,
     name TEXT NOT NULL,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    UNIQUE(name)
 );
 -- Tracks each day's overall stats per subject
 CREATE TABLE IF NOT EXISTS daily_study_stats (
