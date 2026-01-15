@@ -2,6 +2,7 @@ package controllers
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"studentStudyRoom/customContext"
 	"studentStudyRoom/models"
@@ -34,6 +35,7 @@ func (hf *HandlerFactory) ShowAppHandler(w http.ResponseWriter, r *http.Request)
 }
 
 func (hf *HandlerFactory) AddSubject(w http.ResponseWriter, r *http.Request) {
+	fmt.Println("wtf")
 	user := customContext.GetUserContext(r.Context())
 
 	var data models.Subject
@@ -50,6 +52,7 @@ func (hf *HandlerFactory) AddSubject(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(*subject)
+
 }
 
 /*

@@ -20,7 +20,6 @@ dialog.addEventListener("click", (e) => {
   }
 });
 
-/*
 //submit the subject to the backend
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -65,5 +64,5 @@ form.addEventListener("submit", async (e) => {
     console.log(`Network error: ${error.message}`);
   }
 });
-*/
+
 export { dialog, showBtn, cancelBtn, form, subjectsList };
