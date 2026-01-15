@@ -99,7 +99,21 @@
         break;
       case "daily_stats":
         // Update stats UI
-        if (myUserId && message.data.userId === myUserId) {
+        const userId = message.data.userId;
+        
+        // Update stats for any user (me or others)
+        const totalEl = document.getElementById(`total-${userId}`);
+        const streakEl = document.getElementById(`streak-${userId}`);
+        const startEl = document.getElementById(`start-${userId}`);
+        const endEl = document.getElementById(`end-${userId}`);
+        
+        if (totalEl) totalEl.textContent = message.data.totalTime;
+        if (streakEl) streakEl.textContent = message.data.longestStreak;
+        if (startEl) startEl.textContent = message.data.firstStartTime;
+        if (endEl) endEl.textContent = message.data.lastEndTime;
+        
+        // Also update my personal stats section if it's me
+        if (myUserId && userId === myUserId) {
           console.log("[DEBUG] Received daily_stats for me:", message.data);
           document.getElementById("dailyTotal").textContent =
             message.data.totalTime;
@@ -149,15 +163,38 @@
 
   function createUserCard(user) {
     const timerValue = userTimers[user.userId] || 0;
+    const profilePic = user.profilePicture || '/static/images/cat1.jpeg';
     return `
-      <div data-user-id="${
-        user.userId
-      }" style="padding: 10px; border-bottom: 1px solid #ccc;">
-        <div style="font-weight: bold;">${user.userName}</div>
-        <div style="color: #007bff; font-size: 1.1em; font-family: 'Courier New', monospace;" data-timer="${
-          user.userId
-        }">
-          ${formatTime(timerValue)}
+      <div class="user-card" data-user-id="${user.userId}">
+        <div class="user-card-header">
+          <img src="${profilePic}" alt="${user.userName}" class="user-avatar" />
+          <div class="user-info">
+            <div class="user-name">${user.userName}</div>
+            <div class="user-timer" data-timer="${user.userId}">${formatTime(timerValue)}</div>
+          </div>
+          <button class="stats-toggle-btn" onclick="toggleUserStats('${user.userId}')">
+            📊 Stats
+          </button>
+        </div>
+        <div class="user-stats" id="stats-${user.userId}" style="display: none;">
+          <div class="stats-grid">
+            <div class="stat-item">
+              <div class="stat-label">Total Today</div>
+              <div class="stat-value" id="total-${user.userId}">--:--:--</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label">Max Streak</div>
+              <div class="stat-value" id="streak-${user.userId}">--:--:--</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label">Started</div>
+              <div class="stat-value" id="start-${user.userId}">--:--</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label">Last End</div>
+              <div class="stat-value" id="end-${user.userId}">--:--</div>
+            </div>
+          </div>
         </div>
       </div>
     `;
@@ -219,6 +256,28 @@
       "0"
     )}:${String(s).padStart(2, "0")}`;
   }
+
+  // Make toggleUserStats globally accessible
+  window.toggleUserStats = function(userId) {
+    const statsDiv = document.getElementById(`stats-${userId}`);
+    const btn = statsDiv.closest('.user-card').querySelector('.stats-toggle-btn');
+    
+    if (statsDiv.style.display === 'none') {
+      statsDiv.style.display = 'block';
+      btn.textContent = '📊 Hide Stats';
+      
+      // Request stats from server if we don't have them yet
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ 
+          type: 'request_user_stats', 
+          data: { userId: userId } 
+        }));
+      }
+    } else {
+      statsDiv.style.display = 'none';
+      btn.textContent = '📊 Stats';
+    }
+  };
 
   function startTimer() {
     console.log("[DEBUG] startTimer called. Sending start_timer msg.");

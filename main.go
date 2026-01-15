@@ -52,6 +52,7 @@ func main() {
 	http.HandleFunc("PATCH /settings", handlerFactory.Authenticate(handlerFactory.UpdateInformationHandler))
 
 	http.HandleFunc("GET /insights", handlerFactory.Authenticate(handlerFactory.ShowInsightsHandler))
+	http.HandleFunc("GET /api/insights/date-range", handlerFactory.Authenticate(handlerFactory.GetStudyDataByDateRangeHandler))
 	http.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 
 	logger.Info("Server starting on http://localhost:8000")

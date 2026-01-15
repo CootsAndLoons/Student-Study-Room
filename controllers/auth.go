@@ -82,11 +82,13 @@ func (hf *HandlerFactory) Login(w http.ResponseWriter, r *http.Request) {
 	user, err := models.GetUserByEmail(hf.DB, email)
 	if err != nil {
 		hf.Logger.Error("Error getting user", err)
+		http.Error(w, "Invalid email or password", http.StatusUnauthorized)
 		return
 	}
 
 	if !decryptPassword(user.Password, password) {
-		hf.Logger.Error("Invalid password", err)
+		hf.Logger.Error("Invalid password", nil)
+		http.Error(w, "Invalid email or password", http.StatusUnauthorized)
 		return
 	}
 

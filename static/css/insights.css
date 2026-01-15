@@ -2,6 +2,126 @@
         font-family: "Fredoka", "Open Sans", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
       }
 
+      .period-tabs {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-bottom: 30px;
+        padding: 10px;
+        background: rgba(255, 255, 255, 0.5);
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      }
+
+      .period-tab {
+        padding: 12px 32px;
+        font-size: 16px;
+        font-weight: 700;
+        border: 2px solid #9dd6f5;
+        background: white;
+        color: #184E6C;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .period-tab:hover {
+        background: #9dd6f5;
+        color: #184E6C;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(40, 117, 166, 0.3);
+      }
+
+      .period-tab.active {
+        background: linear-gradient(135deg, #184e6c 0%, #2875a6 50%, #4fa8d6 100%);
+        color: white;
+        border-color: #184E6C;
+        box-shadow: 0 4px 12px rgba(40, 117, 166, 0.4);
+      }
+
+      .period-tab.active:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(40, 117, 166, 0.5);
+      }
+
+      .custom-period-selector {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 25px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        animation: slideDown 0.3s ease;
+      }
+
+      @keyframes slideDown {
+        from {
+          opacity: 0;
+          transform: translateY(-10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .date-inputs-inline {
+        display: flex;
+        justify-content: center;
+        align-items: flex-end;
+        gap: 20px;
+        flex-wrap: wrap;
+      }
+
+      .date-input-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .date-input-group label {
+        font-size: 14px;
+        font-weight: 600;
+        color: #184E6C;
+      }
+
+      .date-input {
+        padding: 10px 15px;
+        border: 2px solid #9dd6f5;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #184E6C;
+        transition: all 0.3s ease;
+        min-width: 160px;
+      }
+
+      .date-input:focus {
+        outline: none;
+        border-color: #2875a6;
+        box-shadow: 0 0 0 3px rgba(40, 117, 166, 0.1);
+      }
+
+      .analyze-btn {
+        padding: 10px 30px;
+        background: linear-gradient(135deg, #184e6c 0%, #2875a6 50%, #4fa8d6 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .analyze-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(40, 117, 166, 0.4);
+      }
+
       .insights-section {
         margin-bottom: 40px;
       }
@@ -29,8 +149,9 @@
       #heatmap {
         display: grid;
         grid-auto-flow: column;
-        grid-template-rows: repeat(7, 15px);
-        gap: 3px;
+        grid-template-rows: repeat(7, auto);
+        row-gap: 3px;
+        column-gap: 3px;
         overflow-x: auto;
         padding: 10px 0;
       }
@@ -205,4 +326,147 @@
         width: 100%;
         margin: 20px auto;
         box-shadow: 0 14px 35px rgba(0, 0, 0, 0.12);
+      }
+      /* Date Range Selector Styles */
+      .date-range-container {
+        background: white;
+        border-radius: 8px;
+        padding: 25px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      .date-range-header {
+        margin-bottom: 25px;
+      }
+
+      .date-inputs {
+        display: flex;
+        gap: 15px;
+        align-items: flex-end;
+        flex-wrap: wrap;
+      }
+
+      .date-input-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .date-input-group label {
+        font-size: 14px;
+        font-weight: 600;
+        color: #2875a6;
+      }
+
+      .date-input {
+        padding: 10px 15px;
+        border: 2px solid #4fa8d6;
+        border-radius: 6px;
+        font-size: 14px;
+        font-family: inherit;
+        transition: all 0.3s ease;
+        min-width: 160px;
+      }
+
+      .date-input:focus {
+        outline: none;
+        border-color: #2875a6;
+        box-shadow: 0 0 0 3px rgba(40, 117, 166, 0.1);
+      }
+
+      .analyze-btn {
+        padding: 10px 30px;
+        background: linear-gradient(135deg, #2875a6 0%, #4fa8d6 100%);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      .analyze-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(40, 117, 166, 0.4);
+      }
+
+      .analyze-btn:active {
+        transform: translateY(0);
+      }
+
+      .date-range-results {
+        margin-top: 25px;
+        padding-top: 25px;
+        border-top: 2px solid #eee;
+      }
+
+      .results-header h3 {
+        font-size: 22px;
+        font-weight: 700;
+        color: #184e6c;
+        margin: 0 0 5px 0;
+      }
+
+      .results-subtitle {
+        font-size: 14px;
+        color: #666;
+        margin: 0 0 20px 0;
+      }
+
+      .subjects-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 15px;
+        margin-bottom: 20px;
+      }
+
+      .subject-card {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-radius: 8px;
+        padding: 20px;
+        border-left: 5px solid #4fa8d6;
+        transition: all 0.3s ease;
+      }
+
+      .subject-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      }
+
+      .subject-card-name {
+        font-size: 16px;
+        font-weight: 600;
+        color: #2875a6;
+        margin-bottom: 10px;
+      }
+
+      .subject-card-time {
+        font-size: 28px;
+        font-weight: 700;
+        color: #184e6c;
+        margin-bottom: 5px;
+      }
+
+      .subject-card-label {
+        font-size: 12px;
+        color: #666;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      .no-data-message {
+        text-align: center;
+        padding: 40px;
+        color: #666;
+        font-size: 16px;
+      }
+
+      .no-data-message i {
+        font-size: 48px;
+        color: #9dd6f5;
+        margin-bottom: 15px;
+        display: block;
       }
