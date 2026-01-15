@@ -94,7 +94,11 @@
             <span class="logo-name">Study Buddy</span>
           </a>
         </div>
-        <div></div>
+        <div class="nav-center">
+          <div class="time-summary">
+            <span id="current-time" data-time class="time-summary-current">Thu, 1/15</span>
+          </div>
+        </div>
         <div class="nav-right">
           <nav>
             <a href="/insights">Insights</a>
@@ -115,12 +119,9 @@
       </header>
 
       <main class="containerapp">
-        <div class="centered">
-          <strong>Current Time and Date:</strong>
-          <span id="current-time" data-time></span>
+        <div class="total-time-wrapper">
+          <span id="total-study-time" class="total-time-display">0:00:00</span>
         </div>
-
-        <hr style="width: 100%; max-width: 600px" />
 
         <div id="buttons">
           <button id="showDialog">Add Subject</button>
@@ -128,7 +129,10 @@
         <div id="subjectsList">
           {{if .Subjects}} {{range .Subjects}}
           <div class="subject-item" data-id="{{.ID}}">
-            <h3>{{.Name}}</h3>
+            <div class="subject-item-header">
+              <h3>{{.Name}}</h3>
+              <span class="subject-time" data-subject-id="{{.ID}}">00:00:00</span>
+            </div>
           </div>
           {{end}} {{else}}
           <p class="centered">no subjects yet :)</p>

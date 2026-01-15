@@ -49,6 +49,41 @@
     background-color: var(--background-color);
 }
 
+.nav-center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 80px;
+    background: none;
+}
+
+.time-summary {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+}
+
+.time-summary-current {
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: var(--nav-color);
+    text-align: center;
+}
+
+.time-summary-total {
+    font-size: 0.85rem;
+    color: var(--text-color);
+    opacity: 0.85;
+}
+
 .nav-right {
     display: flex;
     align-items: center;
@@ -111,6 +146,14 @@ nav a:hover {
         padding: 0 15px;
         gap: 15px;
         height: 60px;
+    }
+
+    .nav-center {
+        height: 60px;
+    }
+
+    .time-summary {
+        padding: 4px 10px;
     }
     
     .logo-name {
