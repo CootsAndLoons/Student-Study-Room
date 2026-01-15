@@ -48,6 +48,9 @@ func main() {
 	http.HandleFunc("GET /studyroom/{course}", handlerFactory.Authenticate(handlerFactory.ShowStudyRoomHandler))
 
 	http.HandleFunc("GET /settings", handlerFactory.Authenticate(handlerFactory.ShowSettingsHandler))
+	http.HandleFunc("DELETE /settings", handlerFactory.Authenticate(handlerFactory.DeleteAccountHandler))
+	http.HandleFunc("PATCH /settings", handlerFactory.Authenticate(handlerFactory.UpdateInformationHandler))
+
 	http.HandleFunc("GET /insights", handlerFactory.Authenticate(handlerFactory.ShowInsightsHandler))
 	http.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 

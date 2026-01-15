@@ -1,10 +1,12 @@
 CREATE TABLE IF NOT EXISTS "users" (
-	"id"	INTEGER NOT NULL,
-	"name" TEXT NOT NULL,
-	"email"	TEXT NOT NULL,
-	"password"	TEXT NOT NULL,
-	"canvas_api_key"	TEXT NOT NULL,
+	id	INTEGER NOT NULL,
+	name TEXT NOT NULL,
+	email	TEXT NOT NULL,
+	password	TEXT NOT NULL,
+	canvas_api_key	TEXT NOT NULL,
 	PRIMARY KEY("id")
+    /* add the canvas_api_key to the unique for production */
+    UNIQUE(email)
 );
 
 CREATE TABLE IF NOT EXISTS courses (

@@ -64,7 +64,6 @@ func (hf *HandlerFactory) SignUp(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Success
 	http.Redirect(w, r, "/login", http.StatusSeeOther)
 }
 
@@ -117,7 +116,21 @@ func (hf *HandlerFactory) Login(w http.ResponseWriter, r *http.Request) {
 	}
 
 	http.Redirect(w, r, "/app", http.StatusSeeOther)
+}
 
+func (hf *HandlerFactory) Logout(w http.ResponseWriter, r *http.Request) {
+	session, err := hf.Store.Get(r, "idkHowToNameIt")
+	if err != nil {
+		hf.Logger.Error("Can't get user cookie", err)
+		return
+	}
+
+	session.Options.MaxAge = -1
+	err = session.Save(r, w)
+	if err != nil {
+		hf.Logger.Error("can't delete cookie", err)
+		return
+	}
 }
 
 func encryptPassword(value string) (string, error) {
