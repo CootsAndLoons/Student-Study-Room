@@ -20,13 +20,7 @@ dialog.addEventListener("click", (e) => {
   }
 });
 
-subjectsList.addEventListener("click", (e) => {
-    const subjectItem = e.target.closest(".subject-item");
-    if (subjectItem) {
-        //const subjectId = subjectItem.getAttribute("data-id");
-        window.location.href = `/studyroom/{{.Course}}`;
-    }
-});
+/*
 //submit the subject to the backend
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -71,5 +65,5 @@ form.addEventListener("submit", async (e) => {
     console.log(`Network error: ${error.message}`);
   }
 });
-
+*/
 export { dialog, showBtn, cancelBtn, form, subjectsList };

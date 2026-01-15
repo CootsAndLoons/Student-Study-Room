@@ -66,8 +66,6 @@
     statusEl.style.color = color;
   }
 
-  // ===== Message Handling =====
-
   function handleMessage(message) {
     console.log("[DEBUG] Received message:", message);
     console.log(

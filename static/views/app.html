@@ -1,118 +1,174 @@
 {{define "app"}}
 <!DOCTYPE html>
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/css/app.css" />
+    <link rel="stylesheet" href="/static/css/button.css" />
+    <link rel="stylesheet" href="/static/css/topbar.css" />
+    <link
+      rel="icon"
+      type="image/png"
+      href="/static/images/favicon/favicon-96x96.png"
+      sizes="96x96"
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="/static/images/favicon/favicon.svg"
+    />
+    <link rel="shortcut icon" href="/static/images/favicon/favicon.ico" />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="/static/images/favicon/apple-touch-icon.png"
+    />
+    <link rel="manifest" href="/static/images/favicon/site.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap"
+      rel="stylesheet"
+    />
 
+    <title>Study Room</title>
+  </head>
 
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/css/app.css">
-  <link rel="stylesheet" href="/static/css/button.css">
-  <link rel="stylesheet" href="/static/css/topbar.css">
-  <link rel="icon" type="image/png" href="/static/images/favicon/favicon-96x96.png" sizes="96x96" />
-  <link rel="icon" type="image/svg+xml" href="/static/images/favicon/favicon.svg" />
-  <link rel="shortcut icon" href="/static/images/favicon/favicon.ico" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/static/images/favicon/apple-touch-icon.png" />
-  <link rel="manifest" href="/static/images/favicon/site.webmanifest" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap" rel="stylesheet">
+  <body>
+    <canvas
+      id="myCanvas"
+      style="
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        pointer-events: none;
+      "
+    ></canvas>
 
-  <title>Study Room</title>
-</head>
+    <svg xmlns="http://www.w3.org/2000/svg" version="1.1" style="display: none">
+      <defs>
+        <filter id="goo">
+          <feGaussianBlur
+            in="SourceGraphic"
+            result="blur"
+            stdDeviation="10"
+          ></feGaussianBlur>
+          <feColorMatrix
+            in="blur"
+            mode="matrix"
+            values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 21 -7"
+            result="goo"
+          ></feColorMatrix>
+          <feBlend in2="goo" in="SourceGraphic" result="mix"></feBlend>
+        </filter>
+      </defs>
+    </svg>
 
-<body>
-  <canvas id="myCanvas" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none;"></canvas>
-
-  <svg xmlns="http://www.w3.org/2000/svg" version="1.1" style ="display: none;">
-  <defs>
-    <filter id="goo">
-      <feGaussianBlur in="SourceGraphic" result="blur" stdDeviation="10"></feGaussianBlur>
-      <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 21 -7" result="goo"></feColorMatrix>
-      <feBlend in2="goo" in="SourceGraphic" result="mix"></feBlend>
-    </filter>
-  </defs>
-  </svg>
-
-  <div class="frame">
-    <header class="topbar">
-      <div class="nav-left">
-        <a href="/" class="logo-box" style="display: flex; align-items: center; gap: 15px; text-decoration: none;">
-          <img src="/static/images/logo2.svg" alt="Study Buddy Logo" style="height: 50px; width: 50px;">
-          <span class="logo-name">Study Buddy</span>
-        </a>
-      </div>
-      <div></div>
-      <div class="nav-right">
-        <nav>
+    <div class="frame">
+      <header class="topbar">
+        <div class="nav-left">
+          <a
+            href="/"
+            class="logo-box"
+            style="
+              display: flex;
+              align-items: center;
+              gap: 15px;
+              text-decoration: none;
+            "
+          >
+            <img
+              src="/static/images/logo2.svg"
+              alt="Study Buddy Logo"
+              style="height: 50px; width: 50px"
+            />
+            <span class="logo-name">Study Buddy</span>
+          </a>
+        </div>
+        <div></div>
+        <div class="nav-right">
+          <nav>
             <a href="/insights">Insights</a>
             <a href="/settings">Settings</a>
             <a href="/logout" class="blob-btn">
-                Logout
-                <span class="blob-btn__inner">
-                  <span class="blob-btn__blobs">
-                    <span class="blob-btn__blob"></span>
-                    <span class="blob-btn__blob"></span>
-                    <span class="blob-btn__blob"></span>
-                    <span class="blob-btn__blob"></span>
-                  </span>
+              Logout
+              <span class="blob-btn__inner">
+                <span class="blob-btn__blobs">
+                  <span class="blob-btn__blob"></span>
+                  <span class="blob-btn__blob"></span>
+                  <span class="blob-btn__blob"></span>
+                  <span class="blob-btn__blob"></span>
                 </span>
+              </span>
             </a>
-        </nav>
-      </div>
-    </header>
-
-    <main class="containerapp">
-
-      <div class="centered">
-        <strong>Current Time and Date:</strong>
-        <span id="current-time" data-time></span>
-      </div>
-
-      <hr style="width: 100%; max-width: 600px;">
-
-
-      <div id="buttons">
-        <button id="showDialog">Add Subject</button>
-      </div>
-      <div id="subjectsList">
-        {{if .Subjects}}
-        {{range .Subjects}}
-        <div class="subject-item" data-id="{{.ID}}">
-          <h3>{{.Name}}</h3>
+          </nav>
         </div>
-        {{end}}
-        {{else}}
-        <p class="centered">no subjects yet :)</p>
-        {{end}}
-      </div>
+      </header>
 
-    </main>
-  </div>
+      <main class="containerapp">
+        <div class="centered">
+          <strong>Current Time and Date:</strong>
+          <span id="current-time" data-time></span>
+        </div>
 
+        <hr style="width: 100%; max-width: 600px" />
 
-  <dialog id="dialog">
-    <h2 class="centered">Add New Subject</h2>
-    <form id="subjectForm">
-      <label for="subjectName">Subject Name</label>
-      <input type="text" id="subjectName" name="name" required />
-      <div id="buttons">
-        <button type="button" id="cancelBtn">Cancel</button>
-        <button type="submit">Submit</button>
-      </div>
-    </form>
-  </dialog>
+        <div id="buttons">
+          <button id="showDialog">Add Subject</button>
+        </div>
+        <div id="subjectsList">
+          {{if .Subjects}} {{range .Subjects}}
+          <div class="subject-item" data-id="{{.ID}}">
+            <h3>{{.Name}}</h3>
+          </div>
+          {{end}} {{else}}
+          <p class="centered">no subjects yet :)</p>
+          {{end}}
+        </div>
+      </main>
+    </div>
 
+    <dialog id="dialog">
+      <h2 class="centered">Add New Subject</h2>
+      <form id="subjectForm">
+        <label for="subjectName">Subject Name</label>
+        <input type="text" id="subjectName" name="name" required />
+        <div id="buttons">
+          <button type="button" id="cancelBtn">Cancel</button>
+          <button type="submit">Submit</button>
+        </div>
+      </form>
+    </dialog>
 
-  <script type="module">
-    import { dialog, showBtn, cancelBtn, form, subjectsList } from "/static/js/app.js";
-  </script>
-
-  <script src="/static/js/date.js"></script>
-  <script src="/static/js/particles.js"></script>
-</body>
-
+    <script type="module">
+      import {
+        dialog,
+        showBtn,
+        cancelBtn,
+        form,
+        subjectsList,
+      } from "/static/js/app.js";
+    </script>
+    <script>
+      subjectsList.addEventListener("click", (e) => {
+        const subjectItem = e.target.closest(".subject-item");
+        if (subjectItem) {
+          const subjectID = subjectItem.getAttribute("data-id");
+          window.location.href = `/studyroom/{{.Course}}?subject=${subjectID}`;
+        }
+      });
+    </script>
+    <script src="/static/js/date.js"></script>
+    <script src="/static/js/particles.js"></script>
+  </body>
 </html>
 {{end}}
