@@ -11,6 +11,7 @@ import (
 	"os"
 	"studentStudyRoom/models"
 
+	"github.com/gorilla/sessions"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -96,7 +97,13 @@ func (hf *HandlerFactory) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	session.Options.SameSite = 1
+	session.Options = &sessions.Options{
+		Path:     "/",
+		MaxAge:   86400 * 7,
+		HttpOnly: true,
+		Secure:   false,
+		SameSite: http.SameSiteLaxMode,
+	}
 	session.Values["name"] = user.Name
 	session.Values["canvas_api_key"] = user.CanvasAPIKey
 	session.Values["email"] = user.Email
