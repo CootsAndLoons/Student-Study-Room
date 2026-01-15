@@ -129,10 +129,12 @@ main {
     border-radius: 15px;
 }
 
+
 .about-section {
     padding: 0 40px 60px 40px;
     z-index: 10;
 }
+
 
 .about-section .content-box {
     max-width: 1000px;
