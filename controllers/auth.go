@@ -11,6 +11,7 @@ import (
 	"os"
 	"studentStudyRoom/models"
 
+	"github.com/gorilla/sessions"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -63,7 +64,6 @@ func (hf *HandlerFactory) SignUp(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Success
 	http.Redirect(w, r, "/login", http.StatusSeeOther)
 }
 
@@ -98,7 +98,13 @@ func (hf *HandlerFactory) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	session.Options.SameSite = 1
+	session.Options = &sessions.Options{
+		Path:     "/",
+		MaxAge:   86400 * 7,
+		HttpOnly: true,
+		Secure:   false,
+		SameSite: http.SameSiteLaxMode,
+	}
 	session.Values["name"] = user.Name
 	session.Values["canvas_api_key"] = user.CanvasAPIKey
 	session.Values["email"] = user.Email
@@ -112,7 +118,21 @@ func (hf *HandlerFactory) Login(w http.ResponseWriter, r *http.Request) {
 	}
 
 	http.Redirect(w, r, "/app", http.StatusSeeOther)
+}
 
+func (hf *HandlerFactory) Logout(w http.ResponseWriter, r *http.Request) {
+	session, err := hf.Store.Get(r, "idkHowToNameIt")
+	if err != nil {
+		hf.Logger.Error("Can't get user cookie", err)
+		return
+	}
+
+	session.Options.MaxAge = -1
+	err = session.Save(r, w)
+	if err != nil {
+		hf.Logger.Error("can't delete cookie", err)
+		return
+	}
 }
 
 func encryptPassword(value string) (string, error) {

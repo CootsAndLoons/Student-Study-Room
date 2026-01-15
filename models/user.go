@@ -21,3 +21,36 @@ func GetUserByEmail(db *sqlx.DB, email string) (*User, error) {
 	err := db.Get(user, `SELECT * FROM users WHERE email = ?`, email)
 	return user, err
 }
+
+func DeleteUser(db *sqlx.DB, userid int) error {
+	_, err := db.Exec(`DELETE FROM users WHERE id=?`, userid)
+	return err
+
+}
+
+func UpdateName(db *sqlx.DB, id int, name string) error {
+	sql := `UPDATE users SET name = ? WHERE id = ?;`
+	_, err := db.Exec(sql, name, id)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+func UpdatePassword(db *sqlx.DB, id int, password string) error {
+	sql := `UPDATE users SET password = ? WHERE id = ?;`
+	_, err := db.Exec(sql, password, id)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+func UpdateEmail(db *sqlx.DB, id int, email string) error {
+	sql := `UPDATE users SET email = ? WHERE id = ?;`
+	_, err := db.Exec(sql, email, id)
+	if err != nil {
+		return err
+	}
+	return nil
+}
