@@ -169,3 +169,31 @@ input:focus {
 body {
   overflow: hidden;
 }
+
+@media (max-width: 768px) {
+    .frame {
+        border-width: 3px;
+        padding: 8px;
+    }
+    
+    .containerapp {
+        padding: 1rem 0.5rem;
+    }
+    
+    #buttons {
+        flex-wrap: wrap;
+    }
+    
+    #subjectsList {
+        grid-template-columns: 1fr;
+    }
+    
+    dialog {
+        width: 95%;
+        padding: 1.5rem;
+    }
+
+    .subject-item {
+        padding: 1rem;
+    }
+}
