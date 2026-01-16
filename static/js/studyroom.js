@@ -173,7 +173,7 @@
             <div class="user-timer" data-timer="${user.userId}">${formatTime(timerValue)}</div>
           </div>
           <button class="stats-toggle-btn" onclick="toggleUserStats('${user.userId}')">
-            📊 Stats
+            Stats
           </button>
         </div>
         <div class="user-stats" id="stats-${user.userId}" style="display: none;">

@@ -80,6 +80,170 @@
 
             <div id="usersList">
               <p>No one is studying yet.</p>
+              <!-- Example Users -->
+              <div class="user-card" data-user-id="example1">
+                <div class="user-card-header">
+                  <img src="/static/images/cat1.jpeg" alt="Sarah Chen" class="user-avatar" />
+                  <div class="user-info">
+                    <div class="user-name">Sarah Chen</div>
+                    <div class="user-timer" data-timer="example1">1:23:45</div>
+                  </div>
+                  <button class="stats-toggle-btn" onclick="toggleUserStats('example1')">
+                    Stats
+                  </button>
+                </div>
+                <div class="user-stats" id="stats-example1" style="display: none;">
+                  <div class="stats-grid">
+                    <div class="stat-item">
+                      <div class="stat-label">Total Today</div>
+                      <div class="stat-value" id="total-example1">2:15:30</div>
+                    </div>
+                    <div class="stat-item">
+                      <div class="stat-label">Max Streak</div>
+                      <div class="stat-value" id="streak-example1">0:45:20</div>
+                    </div>
+                    <div class="stat-item">
+                      <div class="stat-label">Started</div>
+                      <div class="stat-value" id="start-example1">09:30</div>
+                    </div>
+                    <div class="stat-item">
+                      <div class="stat-label">Last End</div>
+                      <div class="stat-value" id="end-example1">11:45</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="user-card" data-user-id="example2">
+                <div class="user-card-header">
+                  <img src="/static/images/cat2.jpeg" alt="Marcus Johnson" class="user-avatar" />
+                  <div class="user-info">
+                    <div class="user-name">Marcus Johnson</div>
+                    <div class="user-timer" data-timer="example2">0:47:12</div>
+                  </div>
+                  <button class="stats-toggle-btn" onclick="toggleUserStats('example2')">
+                    Stats
+                  </button>
+                </div>
+                <div class="user-stats" id="stats-example2" style="display: none;">
+                  <div class="stats-grid">
+                    <div class="stat-item">
+                      <div class="stat-label">Total Today</div>
+                      <div class="stat-value" id="total-example2">3:22:15</div>
+                    </div>
+                    <div class="stat-item">
+                      <div class="stat-label">Max Streak</div>
+                      <div class="stat-value" id="streak-example2">1:15:40</div>
+                    </div>
+                    <div class="stat-item">
+                      <div class="stat-label">Started</div>
+                      <div class="stat-value" id="start-example2">08:15</div>
+                    </div>
+                    <div class="stat-item">
+                      <div class="stat-label">Last End</div>
+                      <div class="stat-value" id="end-example2">12:30</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="user-card" data-user-id="example3">
+                <div class="user-card-header">
+                  <img src="/static/images/cat3.jpeg" alt="Emma Rodriguez" class="user-avatar" />
+                  <div class="user-info">
+                    <div class="user-name">Emma Rodriguez</div>
+                    <div class="user-timer" data-timer="example3">2:18:33</div>
+                  </div>
+                  <button class="stats-toggle-btn" onclick="toggleUserStats('example3')">
+                    Stats
+                  </button>
+                </div>
+                <div class="user-stats" id="stats-example3" style="display: none;">
+                  <div class="stats-grid">
+                    <div class="stat-item">
+                      <div class="stat-label">Total Today</div>
+                      <div class="stat-value" id="total-example3">4:05:45</div>
+                    </div>
+                    <div class="stat-item">
+                      <div class="stat-label">Max Streak</div>
+                      <div class="stat-value" id="streak-example3">1:30:25</div>
+                    </div>
+                    <div class="stat-item">
+                      <div class="stat-label">Started</div>
+                      <div class="stat-value" id="start-example3">07:45</div>
+                    </div>
+                    <div class="stat-item">
+                      <div class="stat-label">Last End</div>
+                      <div class="stat-value" id="end-example3">13:20</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="user-card" data-user-id="example4">
+                <div class="user-card-header">
+                  <img src="/static/images/cat4.jpeg" alt="David Kim" class="user-avatar" />
+                  <div class="user-info">
+                    <div class="user-name">David Kim</div>
+                    <div class="user-timer" data-timer="example4">0:32:08</div>
+                  </div>
+                  <button class="stats-toggle-btn" onclick="toggleUserStats('example4')">
+                    Stats
+                  </button>
+                </div>
+                <div class="user-stats" id="stats-example4" style="display: none;">
+                  <div class="stats-grid">
+                    <div class="stat-item">
+                      <div class="stat-label">Total Today</div>
+                      <div class="stat-value" id="total-example4">1:45:20</div>
+                    </div>
+                    <div class="stat-item">
+                      <div class="stat-label">Max Streak</div>
+                      <div class="stat-value" id="streak-example4">0:55:10</div>
+                    </div>
+                    <div class="stat-item">
+                      <div class="stat-label">Started</div>
+                      <div class="stat-value" id="start-example4">10:20</div>
+                    </div>
+                    <div class="stat-item">
+                      <div class="stat-label">Last End</div>
+                      <div class="stat-value" id="end-example4">11:15</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="user-card" data-user-id="example5">
+                <div class="user-card-header">
+                  <img src="/static/images/cat5.jpeg" alt="Olivia Patel" class="user-avatar" />
+                  <div class="user-info">
+                    <div class="user-name">Olivia Patel</div>
+                    <div class="user-timer" data-timer="example5">1:56:27</div>
+                  </div>
+                  <button class="stats-toggle-btn" onclick="toggleUserStats('example5')">
+                    Stats
+                  </button>
+                </div>
+                <div class="user-stats" id="stats-example5" style="display: none;">
+                  <div class="stats-grid">
+                    <div class="stat-item">
+                      <div class="stat-label">Total Today</div>
+                      <div class="stat-value" id="total-example5">2:48:35</div>
+                    </div>
+                    <div class="stat-item">
+                      <div class="stat-label">Max Streak</div>
+                      <div class="stat-value" id="streak-example5">1:10:15</div>
+                    </div>
+                    <div class="stat-item">
+                      <div class="stat-label">Started</div>
+                      <div class="stat-value" id="start-example5">09:00</div>
+                    </div>
+                    <div class="stat-item">
+                      <div class="stat-label">Last End</div>
+                      <div class="stat-value" id="end-example5">12:05</div>
+                    </div>
+                  </div>
+                </div>
             </div>
           </div>
         </div>
