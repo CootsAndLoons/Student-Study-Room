@@ -19,6 +19,7 @@ type HandlerFactory struct {
 	Store         *sessions.CookieStore
 	Client        *http.Client
 	CourseService *services.CourseService
+	Hub           *Hub
 }
 
 func NewHandlerFactory(logger *logger.CustomLogger, db *sqlx.DB, courseService *services.CourseService) (*HandlerFactory, error) {
@@ -39,6 +40,7 @@ func NewHandlerFactory(logger *logger.CustomLogger, db *sqlx.DB, courseService *
 		Store:         sessions.NewCookieStore([]byte(os.Getenv("SESSION_KEY"))),
 		Client:        &http.Client{},
 		CourseService: courseService,
+		Hub:           NewHub(db),
 	}, nil
 }
 

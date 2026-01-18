@@ -46,9 +46,34 @@ func (hf *HandlerFactory) UpdateInformationHandler(w http.ResponseWriter, r *htt
 		err := models.UpdateName(hf.DB, userCtx.ID, *updates.Username)
 		if err != nil {
 			hf.Logger.Error("Couldn't update name", err)
+			http.Error(w, "Failed to update username", http.StatusInternalServerError)
 			return
 		}
 
+		updatedUser, err := models.GetUserByEmail(hf.DB, userCtx.Email)
+		if err != nil {
+			hf.Logger.Error("Couldn't fetch updated user", err)
+			http.Error(w, "Failed to refresh user data", http.StatusInternalServerError)
+			return
+		}
+
+		session, err := hf.Store.Get(r, "idkHowToNameIt")
+		if err != nil {
+			hf.Logger.Error("Couldn't get session", err)
+			http.Error(w, "Session error", http.StatusInternalServerError)
+			return
+		}
+
+		session.Values["user_id"] = updatedUser.ID
+		session.Values["name"] = updatedUser.Name
+		session.Values["email"] = updatedUser.Email
+
+		err = session.Save(r, w)
+		if err != nil {
+			hf.Logger.Error("Couldn't save session", err)
+			http.Error(w, "Failed to save session", http.StatusInternalServerError)
+			return
+		}
 	} else if updates.Password != nil {
 		encryptedPassword, err := encryptPassword(*updates.Password)
 		if err != nil {
@@ -58,7 +83,7 @@ func (hf *HandlerFactory) UpdateInformationHandler(w http.ResponseWriter, r *htt
 		}
 		err = models.UpdatePassword(hf.DB, userCtx.ID, encryptedPassword)
 		if err != nil {
-			hf.Logger.Error("Couldn't update username", err)
+			hf.Logger.Error("Couldn't update password", err)
 			return
 		}
 		hf.Logout(w, r)
@@ -67,7 +92,7 @@ func (hf *HandlerFactory) UpdateInformationHandler(w http.ResponseWriter, r *htt
 		err := models.UpdateEmail(hf.DB, userCtx.ID, *updates.Email)
 		fmt.Println("email changed")
 		if err != nil {
-			hf.Logger.Error("Couldn't update username", err)
+			hf.Logger.Error("Couldn't update password", err)
 
 			if strings.Contains(err.Error(), "UNIQUE constraint failed") {
 				http.Error(w, "Email address already in use", http.StatusConflict)

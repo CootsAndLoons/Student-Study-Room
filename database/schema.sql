@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS subjects (
     user_id INTEGER NOT NULL,
     name TEXT NOT NULL,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    UNIQUE(name)
+    UNIQUE(user_id, name)
 );
 -- Tracks each day's overall stats per subject
 CREATE TABLE IF NOT EXISTS daily_study_stats (
