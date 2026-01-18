@@ -264,7 +264,7 @@
     
     if (statsDiv.style.display === 'none') {
       statsDiv.style.display = 'block';
-      btn.textContent = '📊 Hide Stats';
+      btn.textContent = 'Hide Stats';
       
       // Request stats from server if we don't have them yet
       if (ws && ws.readyState === WebSocket.OPEN) {
@@ -275,7 +275,7 @@
       }
     } else {
       statsDiv.style.display = 'none';
-      btn.textContent = '📊 Stats';
+      btn.textContent = 'Stats';
     }
   };
 
