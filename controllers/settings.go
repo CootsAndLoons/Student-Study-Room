@@ -43,9 +43,10 @@ func (hf *HandlerFactory) UpdateInformationHandler(w http.ResponseWriter, r *htt
 	userCtx := customContext.GetUserContext(r.Context())
 
 	var updates struct {
-		Username *string `json:"username,omitempty"`
-		Password *string `json:"password,omitempty"`
-		Email    *string `json:"email,omitempty"`
+		Username       *string `json:"username,omitempty"`
+		Password       *string `json:"password,omitempty"`
+		Email          *string `json:"email,omitempty"`
+		ProfilePicture *string `json:"pfp,omitempty"`
 	}
 
 	if err := json.NewDecoder(r.Body).Decode(&updates); err != nil {
@@ -114,6 +115,14 @@ func (hf *HandlerFactory) UpdateInformationHandler(w http.ResponseWriter, r *htt
 			return
 		}
 		hf.Logout(w, r)
+		w.WriteHeader(http.StatusNoContent)
+	} else if updates.ProfilePicture != nil {
+		err := models.UpdateProfilePicture(hf.DB, userCtx.ID, *updates.ProfilePicture)
+		if err != nil {
+			hf.Logger.Error("Couldn't update profile picture", err)
+			http.Error(w, "Failed to update profile picture", http.StatusInternalServerError)
+			return
+		}
 		w.WriteHeader(http.StatusNoContent)
 	}
 
