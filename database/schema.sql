@@ -4,6 +4,7 @@ CREATE TABLE IF NOT EXISTS "users" (
 	email	TEXT NOT NULL,
 	password	TEXT NOT NULL,
 	canvas_api_key	TEXT NOT NULL,
+    pfp BLOB NOT NULL,
 	PRIMARY KEY("id"),
     /* add the canvas_api_key to the unique for production */
     UNIQUE(email)

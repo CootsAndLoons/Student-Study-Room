@@ -1,6 +1,7 @@
 package controllers
 
 import (
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -12,7 +13,17 @@ import (
 func (hf *HandlerFactory) ShowSettingsHandler(w http.ResponseWriter, r *http.Request) {
 	userCtx := customContext.GetUserContext(r.Context())
 
-	hf.Render(w, "settings", userCtx)
+	profilePicture, err := models.GetUserPfp(hf.DB, userCtx.ID)
+	if err != nil {
+		fmt.Println(err)
+	}
+
+	profilePicBase64 := base64.StdEncoding.EncodeToString(profilePicture)
+
+	hf.Render(w, "settings", map[string]interface{}{
+		"User":             userCtx,
+		"ProfilePicBase64": profilePicBase64,
+	})
 }
 
 func (hf *HandlerFactory) DeleteAccountHandler(w http.ResponseWriter, r *http.Request) {
