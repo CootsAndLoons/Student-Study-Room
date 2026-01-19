@@ -53,6 +53,10 @@ type UserStoppedData struct {
 	UserID uint `json:"userId"`
 }
 
+type StartTimerMessage struct {
+	SubjectID int `json:"subjectId"`
+}
+
 type DailyStatsUpdate struct {
 	UserID         uint   `json:"userId"`
 	TotalTime      string `json:"totalTime"`
@@ -183,7 +187,7 @@ func handleSubscription(hf *HandlerFactory, w http.ResponseWriter, r *http.Reque
 
 		switch MessageType(msgType) {
 		case MessageTypeStartTimer:
-			handleStartTimer(hf, sub)
+			handleStartTimer(hf, sub, rawMsg["data"])
 		case MessageTypeStopTimer:
 			handleStopTimer(hf, sub)
 		}
@@ -202,15 +206,27 @@ func handleSubscription(hf *HandlerFactory, w http.ResponseWriter, r *http.Reque
 	return nil
 }
 
-func handleStartTimer(hf *HandlerFactory, sub *subscriber) {
+func handleStartTimer(hf *HandlerFactory, sub *subscriber, data interface{}) {
+	// Parse input data
+	var input StartTimerMessage
+	if data != nil {
+		jsonData, _ := json.Marshal(data)
+		_ = json.Unmarshal(jsonData, &input)
+	}
+
+	subjectID := input.SubjectID
+	if subjectID == 0 {
+		subjectID = 1 // Default fallback if not provided
+	}
+
 	// Start DB session
-	session, err := models.StartSession(hf.DB, sub.user.ID, 1)
+	session, err := models.StartSession(hf.DB, sub.user.ID, subjectID)
 	if err != nil {
 		hf.Hub.logf("Error starting session for user %s: %v", sub.user.Name, err)
 		return
 	}
 
-	hf.Hub.logf("User %s STARTED timer", sub.user.Name)
+	hf.Hub.logf("User %s STARTED timer for subject %d", sub.user.Name, subjectID)
 
 	// Parse start time
 	startTime, _ := time.Parse(time.RFC3339, session.StartTime)

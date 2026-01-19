@@ -1,176 +1,166 @@
-// Study Room WebSocket Client - Refactored with Global Timer
+// Study Room WebSocket Client - SIMPLIFIED
 (() => {
-  // WebSocket connection
   let ws = null;
+  let myUserId = null;
+  let timerStartedAt = null; // When did I start studying (locally)
+  let accumulatedSeconds = 0; // Total seconds studied today (from server)
+  let otherUsersTimers = {}; // userId -> { startedAtMs, element }
 
   // DOM elements
   const myTimerEl = document.getElementById("myTimer");
-  const resumeBtn = document.getElementById("resumeBtn");
   const pauseBtn = document.getElementById("pauseBtn");
   const usersListEl = document.getElementById("usersList");
 
-  // Timer state - SIMPLIFIED
-  let myUserId = null;
-  let studyingSince = null; // Timestamp when I started (or null if paused)
-  let accumulatedTime = 0; // Time accumulated from completed sessions today
-  let studyStartTimes = {}; // userId -> timestamp when they started studying
-
-  // ===== Global Timer - Updates ALL user timers =====
-  setInterval(() => {
-    const now = Date.now();
-
-    // Update my timer
-    if (studyingSince !== null) {
-      const currentSessionTime = Math.floor((now - studyingSince) / 1000);
-      const totalTime = accumulatedTime + currentSessionTime;
-      myTimerEl.textContent = formatTime(totalTime);
-    }
-
-    // Update all other users' timers
-    for (const userId in studyStartTimes) {
-      const startTime = studyStartTimes[userId];
-      const elapsed = Math.floor((now - startTime) / 1000);
-      updateTimerDisplay(userId, elapsed);
-    }
-  }, 1000);
-
-  // ===== WebSocket Connection Management =====
-
+  // ===== WebSocket Setup =====
   function connectWebSocket() {
     const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-    const conn = new WebSocket(
-      `${protocol}//${location.host}/studyroom/${COURSE_NAME}/subscribe`,
-    );
+    ws = new WebSocket(`${protocol}//${location.host}/studyroom/${COURSE_NAME}/subscribe`);
 
-    conn.addEventListener("open", () => {
-      console.log(`WebSocket connected for course: ${COURSE_NAME}`);
-      ws = conn;
-    });
-
-    conn.addEventListener("message", (event) => {
-      try {
-        const message = JSON.parse(event.data);
-        handleMessage(message);
-      } catch (err) {
-        console.error("Error parsing message:", err);
+    ws.addEventListener("open", () => {
+      console.log("WebSocket connected");
+      
+      // Auto-start timer when joining study room
+      const subjectId = getSubjectIdFromUrl();
+      if (subjectId) {
+        startStudying(subjectId);
       }
     });
 
-    conn.addEventListener("close", (event) => {
-      console.log(
-        `WebSocket closed: code=${event.code}, reason=${event.reason}`,
-      );
+    ws.addEventListener("message", (event) => {
+      const msg = JSON.parse(event.data);
+      handleMessage(msg);
+    });
+
+    ws.addEventListener("close", (event) => {
       if (event.code !== 1001) {
-        console.log("Reconnecting in 1s...");
         setTimeout(connectWebSocket, 1000);
       }
     });
 
-    conn.addEventListener("error", (event) => {
-      console.error("WebSocket error:", event);
-    });
+    ws.addEventListener("error", (err) => console.error("WS error:", err));
   }
 
-  function handleMessage(message) {
-    console.log("[DEBUG] Received message:", message);
-
-    switch (message.type) {
+  // ===== Message Handlers =====
+  function handleMessage(msg) {
+    switch (msg.type) {
       case "user_list":
-        // Get my user ID (last user in list is me)
-        if (message.data && message.data.length > 0) {
-          myUserId = message.data[message.data.length - 1].userId;
+        if (msg.data?.length > 0) {
+          myUserId = msg.data[msg.data.length - 1].userId;
         }
-        renderUsers(message.data);
+        renderUsers(msg.data);
         break;
 
       case "user_joined":
-        addUser(message.data);
+        addUser(msg.data);
         break;
 
       case "user_left":
-        removeUser(message.data.userId);
+        removeUser(msg.data.userId);
         break;
 
       case "user_started":
-        // Another user started studying
-        const { userId, startedAtMs } = message.data;
-        studyStartTimes[userId] = startedAtMs;
-        console.log(`[DEBUG] User ${userId} started at ${startedAtMs}`);
+        trackOtherUserTimer(msg.data.userId, msg.data.startedAtMs);
         break;
 
       case "user_stopped":
-        // Another user stopped studying
-        delete studyStartTimes[message.data.userId];
-        console.log(`[DEBUG] User ${message.data.userId} stopped`);
+        stopTrackingUser(msg.data.userId);
         break;
 
       case "daily_stats":
-        updateDailyStats(message.data);
+        updateStats(msg.data);
         break;
-
-      default:
-        console.warn("Unknown message type:", message.type);
     }
   }
 
-  function updateDailyStats(data) {
+  function updateStats(data) {
+    // Update stats display for any user
     const userId = data.userId;
+    updateStatsElements(userId, data);
 
-    // Update stats for any user
-    const totalEl = document.getElementById(`total-${userId}`);
-    const streakEl = document.getElementById(`streak-${userId}`);
-    const startEl = document.getElementById(`start-${userId}`);
-    const endEl = document.getElementById(`end-${userId}`);
+    // If it's MY stats, also update accumulated time
+    if (userId === myUserId) {
+      accumulatedSeconds = parseTimeToSeconds(data.totalTime);
+    }
+  }
 
-    if (totalEl) totalEl.textContent = data.totalTime;
-    if (streakEl) streakEl.textContent = data.longestStreak;
-    if (startEl) startEl.textContent = data.firstStartTime;
-    if (endEl) endEl.textContent = data.lastEndTime;
+  function updateStatsElements(userId, data) {
+    const els = {
+      total: document.getElementById(`total-${userId}`),
+      streak: document.getElementById(`streak-${userId}`),
+      start: document.getElementById(`start-${userId}`),
+      end: document.getElementById(`end-${userId}`)
+    };
+
+    if (els.total) els.total.textContent = data.totalTime;
+    if (els.streak) els.streak.textContent = data.longestStreak;
+    if (els.start) els.start.textContent = data.firstStartTime;
+    if (els.end) els.end.textContent = data.lastEndTime;
 
     // Update my personal stats section
-    if (myUserId && userId === myUserId) {
-      console.log("[DEBUG] Received daily_stats for me:", data);
-
+    if (userId === myUserId) {
       document.getElementById("dailyTotal").textContent = data.totalTime;
       document.getElementById("maxStreak").textContent = data.longestStreak;
       document.getElementById("firstStart").textContent = data.firstStartTime;
-
-      const lastEndEl = document.getElementById("lastEnd");
-      if (lastEndEl) {
-        lastEndEl.textContent = data.lastEndTime;
-      }
-
-      // Parse accumulated time from HH:MM:SS format
-      accumulatedTime = parseTimeToSeconds(data.totalTime);
-
-      // Handle active session state
-      if (data.isActive) {
-        console.log("[DEBUG] Server says I'm active, resuming local timer");
-        // Server says we're actively studying - start local timer
-        studyingSince = Date.now();
-        updateButtonState(true);
-      } else {
-        console.log("[DEBUG] Server says I'm inactive");
-        studyingSince = null;
-        updateButtonState(false);
-      }
+      
+      const lastEnd = document.getElementById("lastEnd");
+      if (lastEnd) lastEnd.textContent = data.lastEndTime;
     }
   }
 
-  // ===== User List Management =====
+  // ===== Timer Logic (MUCH SIMPLER) =====
+  function startStudying(subjectId) {
+    // Tell server we're starting
+    ws?.send(JSON.stringify({
+      type: "start_timer",
+      data: { subjectId: subjectId || 0 }
+    }));
 
+    // Start local timer
+    timerStartedAt = Date.now();
+  }
+
+  function stopStudying() {
+    // Tell server we're stopping
+    ws?.send(JSON.stringify({
+      type: "stop_timer",
+      data: {}
+    }));
+
+    // Redirect back to app
+    window.location.href = "/app";
+  }
+
+  // ===== Global Timer Update (Every Second) =====
+  setInterval(() => {
+    const now = Date.now();
+
+    // Update MY timer
+    if (timerStartedAt) {
+      const currentSessionSeconds = Math.floor((now - timerStartedAt) / 1000);
+      const totalSeconds = accumulatedSeconds + currentSessionSeconds;
+      myTimerEl.textContent = formatTime(totalSeconds);
+    }
+
+    // Update OTHER users' timers
+    for (const userId in otherUsersTimers) {
+      const { startedAtMs, element } = otherUsersTimers[userId];
+      const elapsed = Math.floor((now - startedAtMs) / 1000);
+      element.textContent = formatTime(elapsed);
+    }
+  }, 1000);
+
+  // ===== User List Management =====
   function renderUsers(users) {
-    const userCountEl = document.getElementById("userCount");
-    userCountEl.textContent = users.length;
+    document.getElementById("userCount").textContent = users.length;
     usersListEl.innerHTML = users.map(createUserCard).join("");
   }
 
   function createUserCard(user) {
-    const profilePic = user.profilePicture || "/static/images/cat1.jpeg";
+    const pic = user.profilePicture || "/static/images/cat1.jpeg";
     return `
       <div class="user-card" data-user-id="${user.userId}">
         <div class="user-card-header">
-          <img src="${profilePic}" alt="${user.userName}" class="user-avatar" />
+          <img src="${pic}" alt="${user.userName}" class="user-avatar" />
           <div class="user-info">
             <div class="user-name">${user.userName}</div>
             <div class="user-timer" id="timer-${user.userId}">00:00:00</div>
@@ -204,30 +194,23 @@
   }
 
   function addUser(user) {
-    if (document.querySelector(`[data-user-id="${user.userId}"]`)) {
-      return;
-    }
+    if (document.querySelector(`[data-user-id="${user.userId}"]`)) return;
 
-    const emptyState = usersListEl.querySelector("p");
-    if (emptyState) emptyState.remove();
+    const emptyMsg = usersListEl.querySelector("p");
+    if (emptyMsg) emptyMsg.remove();
 
     usersListEl.insertAdjacentHTML("beforeend", createUserCard(user));
     updateUserCount();
   }
 
   function removeUser(userId) {
-    const card = document.querySelector(`[data-user-id="${userId}"]`);
-    if (card) card.remove();
+    document.querySelector(`[data-user-id="${userId}"]`)?.remove();
+    stopTrackingUser(userId);
 
-    // Clean up their timer tracking
-    delete studyStartTimes[userId];
-
-    const allUsers = usersListEl.querySelectorAll("[data-user-id]");
-    if (allUsers.length === 0) {
-      renderUsers([]);
-    } else {
-      updateUserCount();
+    if (usersListEl.querySelectorAll("[data-user-id]").length === 0) {
+      usersListEl.innerHTML = "<p>No one is studying yet.</p>";
     }
+    updateUserCount();
   }
 
   function updateUserCount() {
@@ -235,107 +218,64 @@
     document.getElementById("userCount").textContent = count;
   }
 
-  function updateTimerDisplay(userId, seconds) {
-    const timerEl = document.getElementById(`timer-${userId}`);
-    if (timerEl) {
-      timerEl.textContent = formatTime(seconds);
+  // ===== Other Users' Timer Tracking =====
+  function trackOtherUserTimer(userId, startedAtMs) {
+    const element = document.getElementById(`timer-${userId}`);
+    if (element) {
+      otherUsersTimers[userId] = { startedAtMs, element };
     }
   }
 
-  // ===== Timer Control =====
-
-  function startTimer() {
-    console.log("[DEBUG] Starting timer");
-
-    // Send start message to server
-    if (ws && ws.readyState === WebSocket.OPEN) {
-      ws.send(
-        JSON.stringify({
-          type: "start_timer",
-          data: {},
-        }),
-      );
-    }
-
-    // Start local timer
-    studyingSince = Date.now();
-    updateButtonState(true);
+  function stopTrackingUser(userId) {
+    delete otherUsersTimers[userId];
+    const element = document.getElementById(`timer-${userId}`);
+    if (element) element.textContent = "00:00:00";
   }
 
-  function pauseTimer() {
-    console.log("[DEBUG] Pausing timer");
-
-    // Send stop message to server
-    if (ws && ws.readyState === WebSocket.OPEN) {
-      ws.send(
-        JSON.stringify({
-          type: "stop_timer",
-          data: {},
-        }),
-      );
-    }
-
-    // Stop local timer
-    studyingSince = null;
-    updateButtonState(false);
-  }
-
-  function updateButtonState(isStudying) {
-    if (isStudying) {
-      resumeBtn.style.display = "none";
-      pauseBtn.style.display = "inline-block";
-    } else {
-      resumeBtn.style.display = "inline-block";
-      pauseBtn.style.display = "none";
-    }
-  }
-
-  // ===== Utility Functions =====
-
-  function formatTime(seconds) {
-    const h = Math.floor(seconds / 3600);
-    const m = Math.floor((seconds % 3600) / 60);
-    const s = seconds % 60;
-    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-  }
-
-  function parseTimeToSeconds(timeStr) {
-    if (!timeStr || timeStr === "--:--:--") return 0;
-    const parts = timeStr.split(":").map(Number);
-    return parts[0] * 3600 + parts[1] * 60 + parts[2];
-  }
-
-  // Make toggleUserStats globally accessible
-  window.toggleUserStats = function (userId) {
+  // ===== Global Toggle Function =====
+  window.toggleUserStats = function(userId) {
     const statsDiv = document.getElementById(`stats-${userId}`);
-    const btn = statsDiv
-      .closest(".user-card")
-      .querySelector(".stats-toggle-btn");
+    const btn = statsDiv.closest(".user-card").querySelector(".stats-toggle-btn");
 
     if (statsDiv.style.display === "none") {
       statsDiv.style.display = "block";
       btn.textContent = "Hide Stats";
 
       // Request stats from server
-      if (ws && ws.readyState === WebSocket.OPEN) {
-        ws.send(
-          JSON.stringify({
-            type: "request_user_stats",
-            data: { userId: userId },
-          }),
-        );
-      }
+      ws?.send(JSON.stringify({
+        type: "request_user_stats",
+        data: { userId }
+      }));
     } else {
       statsDiv.style.display = "none";
       btn.textContent = "Stats";
     }
   };
 
-  // ===== Event Listeners =====
+  // ===== Utilities =====
+  function getSubjectIdFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    return params.get("subject") ? parseInt(params.get("subject")) : null;
+  }
 
-  resumeBtn.addEventListener("click", startTimer);
-  pauseBtn.addEventListener("click", pauseTimer);
+  function formatTime(seconds) {
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    const s = seconds % 60;
+    return `${pad(h)}:${pad(m)}:${pad(s)}`;
+  }
 
-  // Connect to WebSocket
+  function pad(n) {
+    return String(n).padStart(2, "0");
+  }
+
+  function parseTimeToSeconds(timeStr) {
+    if (!timeStr || timeStr === "--:--:--") return 0;
+    const [h, m, s] = timeStr.split(":").map(Number);
+    return h * 3600 + m * 60 + s;
+  }
+
+  // ===== Initialize =====
+  pauseBtn.addEventListener("click", stopStudying);
   connectWebSocket();
 })();
