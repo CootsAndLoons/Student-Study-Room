@@ -1,9 +1,9 @@
-     document.querySelector('form').addEventListener('submit', async function(e) {
+    document.querySelector('form').addEventListener('submit', async function(e) {
         e.preventDefault();
-        
+
         const errorDiv = document.getElementById('error-message');
         const formData = new FormData(this);
-        
+
         try {
           const response = await fetch('/login', {
             method: 'POST',
@@ -11,7 +11,7 @@
             headers: {
               'Content-Type': 'application/x-www-form-urlencoded',
             },
-            redirect: 'follow' 
+            redirect: 'follow'
           });
 
           console.log(response);
@@ -19,13 +19,14 @@
           if (response.redirected) {
              // Successful login redirected us
             window.location.href = response.url;
+          } else if (response.status === 401) {
+            console.log("Invalid email or password.");
+            errorDiv.textContent = "Invalid email or password.";
+            errorDiv.style.display = 'block';
           } else if (response.ok) {
-            // Server returned 200 OK but didn't redirect -> Failed login
-             console.log("Invalid email or password.");
-             errorDiv.textContent = "Invalid email or password.";
-             errorDiv.style.display = 'block';
+            console.log("Unexpected 200 response without redirect.");
           } else {
-            // Server returned error code
+            // Server returned other error code
             console.log("An error occurred. Please try again.");
             errorDiv.textContent = "An error occurred. Please try again.";
             errorDiv.style.display = 'block';
@@ -37,5 +38,3 @@
           errorDiv.style.display = 'block';
         }
       });
-
-

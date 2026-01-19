@@ -34,6 +34,22 @@ body {
   justify-content: flex-start;
 }
 
+.total-time-wrapper {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 1.5rem 0 0.5rem;
+}
+
+.total-time-display {
+  font-size: clamp(2.5rem, 8vw, 4rem);
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--color-darkest);
+}
+
 
 button {
   background-color: var(--color-dark);
@@ -60,8 +76,10 @@ button:active {
 
 #subjectsList {
   width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: 1fr;
   gap: 1.25rem;
   padding: 1rem 0;
   text-align: center;
@@ -86,6 +104,23 @@ button:active {
   margin: 0 0 0.5rem;
   color: var(--color-darkest);
   font-size: 1.2rem;
+}
+
+.subject-item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.subject-time {
+  font-size: 0.9rem;
+  color: var(--color-dark);
+  background-color: var(--color-lightest);
+  padding: 0.15rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-medium);
+  white-space: nowrap;
 }
 
 
@@ -159,13 +194,40 @@ input:focus {
   /* Maintain background consistency */
 }
 
-/* Ensure container scrolls within frame */
+/* Ensure container uses full width */
 .containerapp {
-  overflow-y: auto;
   width: 100%;
 }
 
-/* Ensure body doesn't double scroll */
+/* Allow page to scroll normally */
 body {
-  overflow: hidden;
+  overflow-y: auto;
+}
+
+@media (max-width: 768px) {
+    .frame {
+        border-width: 3px;
+        padding: 8px;
+    }
+    
+    .containerapp {
+        padding: 1rem 0.5rem;
+    }
+    
+    #buttons {
+        flex-wrap: wrap;
+    }
+    
+    #subjectsList {
+        grid-template-columns: 1fr;
+    }
+    
+    dialog {
+        width: 95%;
+        padding: 1.5rem;
+    }
+
+    .subject-item {
+        padding: 1rem;
+    }
 }

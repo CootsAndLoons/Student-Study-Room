@@ -14,12 +14,12 @@ const mouse = {
 }
 
 const context = canvas.getContext('2d');
-const forceRadius = 150;
+const forceRadius = 100;
 const forceStrength = 100;
 const maxVelocity = 4;
 
 const colors = ["#387EA2", "#5BA3C6", "#9BCBE5", "#DDECF6"];
-const backgroundColor = "#184E6C";
+const backgroundColor = "#031D2C";
 
 function createParticle(x, y) {
     return {

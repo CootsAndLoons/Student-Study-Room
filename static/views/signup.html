@@ -2,64 +2,71 @@
 
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Sign Up</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="/static/css/auth.css">
-    <link rel="stylesheet" href="/static/css/button.css">
-    <link rel="stylesheet" href="/static/css/topbar.css">
-    <link rel="icon" type="image/png" href="/static/images/favicon/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="/static/images/favicon/favicon.svg" />
-    <link rel="shortcut icon" href="/static/images/favicon/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/static/images/favicon/apple-touch-icon.png" />
-    <link rel="manifest" href="/static/images/favicon/site.webmanifest" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap" rel="stylesheet">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign Up</title>
 
-  </head>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/auth.css">
+  <link rel="stylesheet" href="/static/css/button.css">
+  <link rel="stylesheet" href="/static/css/topbar.css">
+  <link rel="stylesheet" href="/static/css/slides.css">
+  <link rel="icon" type="image/png" href="/static/images/favicon/favicon-96x96.png" sizes="96x96" />
+  <link rel="icon" type="image/svg+xml" href="/static/images/favicon/favicon.svg" />
+  <link rel="shortcut icon" href="/static/images/favicon/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/images/favicon/apple-touch-icon.png" />
+  <link rel="manifest" href="/static/images/favicon/site.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.css">
+
+</head>
+
+<body>
+
   <body>
-  <body>
-    <canvas id="myCanvas" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none;"></canvas>
+    <canvas id="myCanvas"
+      style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none;"></canvas>
 
     <!-- SVG for blob effect -->
-    <svg xmlns="http://www.w3.org/2000/svg" version="1.1" style ="display: none;">
-    <defs>
-      <filter id="goo">
-        <feGaussianBlur in="SourceGraphic" result="blur" stdDeviation="10"></feGaussianBlur>
-        <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 21 -7" result="goo"></feColorMatrix>
-        <feBlend in2="goo" in="SourceGraphic" result="mix"></feBlend>
-      </filter>
-    </defs>
+    <svg xmlns="http://www.w3.org/2000/svg" version="1.1" style="display: none;">
+      <defs>
+        <filter id="goo">
+          <feGaussianBlur in="SourceGraphic" result="blur" stdDeviation="10"></feGaussianBlur>
+          <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 21 -7" result="goo">
+          </feColorMatrix>
+          <feBlend in2="goo" in="SourceGraphic" result="mix"></feBlend>
+        </filter>
+      </defs>
     </svg>
 
-  <div class="frame">
-    <header class="topbar">
-      <div class="nav-left">
-        <a href="/" class="logo-box" style="display: flex; align-items: center; gap: 15px; text-decoration: none;">
-          <img src="/static/images/logo2.svg" alt="Study Buddy Logo" style="height: 50px; width: 50px;">
-          <span class="logo-name">Study Buddy</span>
-        </a>
-      </div>
-      <div></div>
-      <div class="nav-right">
-        <a class="blob-btn" href="/login">
-          Log in
-          <span class="blob-btn__inner">
-            <span class="blob-btn__blobs">
-              <span class="blob-btn__blob"></span>
-              <span class="blob-btn__blob"></span>
-              <span class="blob-btn__blob"></span>
-              <span class="blob-btn__blob"></span>
+    <div class="frame">
+      <header class="topbar">
+        <div class="nav-left">
+          <a href="/" class="logo-box" style="display: flex; align-items: center; gap: 15px; text-decoration: none;">
+            <img src="/static/images/logo2.svg" alt="Study Buddy Logo" style="height: 50px; width: 50px;">
+            <span class="logo-name">Study Buddy</span>
+          </a>
+        </div>
+        <div></div>
+        <div class="nav-right">
+          <a class="blob-btn" href="/login">
+            Log in
+            <span class="blob-btn__inner">
+              <span class="blob-btn__blobs">
+                <span class="blob-btn__blob"></span>
+                <span class="blob-btn__blob"></span>
+                <span class="blob-btn__blob"></span>
+                <span class="blob-btn__blob"></span>
+              </span>
             </span>
-          </span>
-        </a>
-      </div>
-    </header>
-  </div>
+          </a>
+        </div>
+      </header>
+    </div>
 
     <main>
       <section class="card">
@@ -69,7 +76,7 @@
             <h1>Create Account</h1>
             <div class="auth-field">
               <label for="email">Email address</label>
-              <input id="email" name="email" type="email" required placeholder="john.doe@example.com"/>
+              <input id="email" name="email" type="email" required placeholder="john.doe@example.com" />
             </div>
 
             <div class="auth-field">
@@ -90,51 +97,105 @@
                 </span>
               </button>
               <p class="muted">
-                  Already have an account? <a href="/login">Log in</a>
+                Already have an account? <a href="/login">Log in</a>
               </p>
             </div>
           </div>
 
           <div id="step-2" style="display: none;">
-            <h1>Onboarding</h1>
-            
-            <div class="auth-field">
-               <label for="name">Full Name</label>
-               <input id="name" name="name" type="text" required placeholder="John Doe"/>
-            </div>
+            <h1 style="color: white; text-align: center; margin-bottom: 20px;">Onboarding</h1>
 
-            <div class="auth-field">
-               <label for="canvas_api_key">Canvas API Key</label>
-               <input id="canvas_api_key" name="canvas_api_key" type="text" placeholder="Access Token" />
-            </div>
+            <div class="onboarding-container">
 
-            {{if .Error}}
-              <div id="error-message" class="error-message" style="display: block;">{{.Error}}</div>
-            {{else}}
-              <div id="error-message" class="error-message"></div>
-            {{end}}
+              <div class="form-section">
+                <div class="auth-field">
+                  <label for="name" style="color: white; font-weight: bold;">Full Name</label>
+                  <input id="name" name="name" type="text" required placeholder="John Doe"
+                    style="background: rgba(255,255,255,0.9); border: none; padding: 12px; border-radius: 8px; width: 100%; box-sizing: border-box; margin-bottom: 15px;" />
+                </div>
 
-            <div class="actions" style="margin-top: 30px; text-align: center;">
-              <button type="submit" class="blob-btn">
-                Sign up
-                <span class="blob-btn__inner">
-                  <span class="blob-btn__blobs">
-                    <span class="blob-btn__blob"></span>
-                    <span class="blob-btn__blob"></span>
-                    <span class="blob-btn__blob"></span>
-                    <span class="blob-btn__blob"></span>
-                  </span>
-                </span>
-              </button>
+                <div class="auth-field">
+                  <label for="canvas_api_key" style="color: white; font-weight: bold;">Canvas API Key</label>
+                  <input id="canvas_api_key" name="canvas_api_key" type="text" placeholder="Access Token"
+                    style="background: rgba(255,255,255,0.9); border: none; padding: 12px; border-radius: 8px; width: 100%; box-sizing: border-box;" />
+                </div>
+
+                {{if .Error}}
+                <div id="error-message" class="error-message"
+                  style="display: block; background: #ffcccc; color: #cc0000; padding: 10px; margin-top: 10px; border-radius: 5px;">
+                  {{.Error}}</div>
+                {{end}}
+
+                <div class="actions" style="margin-top: 30px;">
+                  <button type="submit" class="blob-btn" style="width: 100%;">
+                    Sign up
+                    <span class="blob-btn__inner">
+                      <span class="blob-btn__blobs">
+                        <span class="blob-btn__blob"></span>
+                        <span class="blob-btn__blob"></span>
+                        <span class="blob-btn__blob"></span>
+                        <span class="blob-btn__blob"></span>
+                      </span>
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="slides-section">
+                <div class="wrapper">
+                  <input checked type="radio" name="slider" id="slide1" />
+                  <input type="radio" name="slider" id="slide2" />
+                  <input type="radio" name="slider" id="slide3" />
+                  <input type="radio" name="slider" id="slide4" />
+                  <input type="radio" name="slider" id="slide5" />
+                  <input type="radio" name="slider" id="slide6" />
+                  <input type="radio" name="slider" id="slide7" />
+
+                  <div class="slider-wrapper">
+                    <div class="inner">
+                      <article><img src="/static/images/Token-tutorial/t1r.png" /></article>
+                      <article><img src="/static/images/Token-tutorial/t2r.png" /></article>
+                      <article><img src="/static/images/Token-tutorial/t3r.png" /></article>
+                      <article><img src="/static/images/Token-tutorial/t4r.png" /></article>
+                      <article><img src="/static/images/Token-tutorial/t5r.png" /></article>
+                      <article><img src="/static/images/Token-tutorial/t6r.png" /></article>
+                      <article><img src="/static/images/Token-tutorial/t7r.png" /></article>
+                    </div>
+                  </div>
+
+                  <div class="slider-prev-next-control">
+                    <label for="slide1"></label>
+                    <label for="slide2"></label>
+                    <label for="slide3"></label>
+                    <label for="slide4"></label>
+                    <label for="slide5"></label>
+                    <label for="slide6"></label>
+                    <label for="slide7"></label>
+                  </div>
+
+                  <div class="slider-dot-control">
+                    <label for="slide1"></label>
+                    <label for="slide2"></label>
+                    <label for="slide3"></label>
+                    <label for="slide4"></label>
+                    <label for="slide5"></label>
+                    <label for="slide6"></label>
+                    <label for="slide7"></label>
+                  </div>
+                </div>
+              </div>
+
             </div>
           </div>
         </form>
       </section>
+
     </main>
     <script src="/static/js/particles.js"></script>
     <script src="/static/js/signup.js"></script>
 
   </body>
+
 </html>
 
 {{end}}

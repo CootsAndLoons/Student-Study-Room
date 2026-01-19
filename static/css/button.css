@@ -4,49 +4,12 @@
   --color-medium: #5BA3C6;
   --color-light: #9BCBE5;
   --color-lightest: #DDECF6;
+  --shadow: 0 14px 35px #184E6C;
+  --radius: 10px;
 }
-
-/*<svg xmlns="http://www.w3.org/2000/svg" version="1.1" style ="display: none;">
-  <defs>
-    <filter id="goo">
-      <feGaussianBlur in="SourceGraphic" result="blur" stdDeviation="10"></feGaussianBlur>
-      <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 21 -7" result="goo"></feColorMatrix>
-      <feBlend in2="goo" in="SourceGraphic" result="mix"></feBlend>
-    </filter>
-  </defs>
-  </svg>-------pastes right after body starts*/
-
-/*<a class="blob-btn" href="/login">
-          Log in
-          <span class="blob-btn__inner">
-            <span class="blob-btn__blobs">
-              <span class="blob-btn__blob"></span>
-              <span class="blob-btn__blob"></span>
-              <span class="blob-btn__blob"></span>
-              <span class="blob-btn__blob"></span>
-            </span>
-          </span>
-        </a>-------this is how to use the button
-        
-        or
-        <button type="button" class="blob-btn w-100">
-                Next
-                <span class="blob-btn__inner">
-                  <span class="blob-btn__blobs">
-                    <span class="blob-btn__blob"></span>
-                    <span class="blob-btn__blob"></span>
-                    <span class="blob-btn__blob"></span>
-                    <span class="blob-btn__blob"></span>
-                  </span>
-                </span>
-              </button>-->*/
-
-
 
 *, *:before, *:after {
   box-sizing: border-box;
-  margin: 0;
-  padding: 0;
 }
 
 body {
@@ -60,21 +23,23 @@ body {
 }
 
 .blob-btn {
-  z-index: 1;
-  position: relative;
+  z-index: 1 !important;
+  position: relative !important;
   padding: 20px 46px;
   margin-bottom: 30px;
   text-align: center;
   text-transform: uppercase;
-  color: #184E6C;
+  color: #184E6C !important;
   font-size: 16px;
   font-weight: bold;
-  background-color: transparent;
+  background-color: transparent !important;
   outline: none;
   border: none;
   transition: color 0.5s;
   cursor: pointer;
   border-radius: 30px;
+  text-decoration: none;
+  display: inline-block;
 }
 
 .blob-btn:before {
@@ -102,8 +67,9 @@ body {
 }
 
 .blob-btn:hover {
-  color: #DDECF6;
+  color: #FFFFFF !important;
   border-radius: 30px;
+  text-decoration: none;
 }
 
 .blob-btn:hover:after {

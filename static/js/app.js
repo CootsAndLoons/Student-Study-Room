@@ -20,13 +20,6 @@ dialog.addEventListener("click", (e) => {
   }
 });
 
-subjectsList.addEventListener("click", (e) => {
-    const subjectItem = e.target.closest(".subject-item");
-    if (subjectItem) {
-        //const subjectId = subjectItem.getAttribute("data-id");
-        window.location.href = `/studyroom/{{.Course}}`;
-    }
-});
 //submit the subject to the backend
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -54,18 +47,27 @@ form.addEventListener("submit", async (e) => {
         noSubjectsMsg.remove();
       }
 
-      // Add the new subject to the page
       const subjectDiv = document.createElement("div");
       subjectDiv.className = "subject-item";
       subjectDiv.setAttribute("data-id", subject.id);
-      subjectDiv.innerHTML = `<h3>${subject.name}</h3>`;
+      subjectDiv.innerHTML = `
+        <div class="subject-item-header">
+          <h3>${subject.name}</h3>
+          <span class="subject-time" data-subject-id="${subject.id}">00:00:00</span>
+        </div>
+      `;
       subjectsList.appendChild(subjectDiv);
 
       dialog.close();
       form.reset();
     } else {
-      const error = await response.text();
-      console.log(`Error: ${error}`);
+      const errorText = await response.text();
+      if (response.status === 409) {
+        alert("Subject name has to be unique. Please use a different name.");
+      } else {
+        alert("Failed to add subject: " + errorText);
+      }
+      return;
     }
   } catch (error) {
     console.log(`Network error: ${error.message}`);
