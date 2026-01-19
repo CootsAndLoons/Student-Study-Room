@@ -6,6 +6,7 @@ import (
 	"studentStudyRoom/models"
 )
 
+
 func (hf *HandlerFactory) Authenticate(fn http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		userSession, err := hf.Store.Get(r, "idkHowToNameIt")
