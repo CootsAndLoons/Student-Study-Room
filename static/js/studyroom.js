@@ -13,16 +13,18 @@
 
   // ===== WebSocket Setup =====
   function connectWebSocket() {
+    const subjectId = getSubjectIdFromUrl();
     const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-    ws = new WebSocket(`${protocol}//${location.host}/studyroom/${COURSE_NAME}/subscribe`);
+
+    ws = new WebSocket(
+      `${protocol}//${location.host}/studyroom/${COURSE_NAME}/subscribe?subject=${subjectId}`,
+    );
 
     ws.addEventListener("open", () => {
-      console.log("WebSocket connected");
-      
-      // Auto-start timer when joining study room
-      const subjectId = getSubjectIdFromUrl();
+      console.log(`WebSocket connected with subjectID: ${subjectId}`);
+
       if (subjectId) {
-        startStudying(subjectId);
+        startStudying(subjectId); // ✅ NOW safe
       }
     });
 
@@ -88,7 +90,7 @@
       total: document.getElementById(`total-${userId}`),
       streak: document.getElementById(`streak-${userId}`),
       start: document.getElementById(`start-${userId}`),
-      end: document.getElementById(`end-${userId}`)
+      end: document.getElementById(`end-${userId}`),
     };
 
     if (els.total) els.total.textContent = data.totalTime;
@@ -101,7 +103,7 @@
       document.getElementById("dailyTotal").textContent = data.totalTime;
       document.getElementById("maxStreak").textContent = data.longestStreak;
       document.getElementById("firstStart").textContent = data.firstStartTime;
-      
+
       const lastEnd = document.getElementById("lastEnd");
       if (lastEnd) lastEnd.textContent = data.lastEndTime;
     }
@@ -110,10 +112,13 @@
   // ===== Timer Logic (MUCH SIMPLER) =====
   function startStudying(subjectId) {
     // Tell server we're starting
-    ws?.send(JSON.stringify({
-      type: "start_timer",
-      data: { subjectId: subjectId || 0 }
-    }));
+    ws?.send(
+      JSON.stringify({
+        type: "start_timer",
+        data: { subjectId: subjectId || 0 },
+      }),
+    );
+    console.log("timer started");
 
     // Start local timer
     timerStartedAt = Date.now();
@@ -121,10 +126,12 @@
 
   function stopStudying() {
     // Tell server we're stopping
-    ws?.send(JSON.stringify({
-      type: "stop_timer",
-      data: {}
-    }));
+    ws?.send(
+      JSON.stringify({
+        type: "stop_timer",
+        data: {},
+      }),
+    );
 
     // Redirect back to app
     window.location.href = "/app";
@@ -233,19 +240,23 @@
   }
 
   // ===== Global Toggle Function =====
-  window.toggleUserStats = function(userId) {
+  window.toggleUserStats = function (userId) {
     const statsDiv = document.getElementById(`stats-${userId}`);
-    const btn = statsDiv.closest(".user-card").querySelector(".stats-toggle-btn");
+    const btn = statsDiv
+      .closest(".user-card")
+      .querySelector(".stats-toggle-btn");
 
     if (statsDiv.style.display === "none") {
       statsDiv.style.display = "block";
       btn.textContent = "Hide Stats";
 
       // Request stats from server
-      ws?.send(JSON.stringify({
-        type: "request_user_stats",
-        data: { userId }
-      }));
+      ws?.send(
+        JSON.stringify({
+          type: "request_user_stats",
+          data: { userId },
+        }),
+      );
     } else {
       statsDiv.style.display = "none";
       btn.textContent = "Stats";

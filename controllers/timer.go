@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"strconv"
 	"studentStudyRoom/customContext"
 	"studentStudyRoom/models"
 	"time"
@@ -14,8 +15,9 @@ import (
 )
 
 type subscriber struct {
-	user *models.User
-	conn *websocket.Conn
+	user      *models.User
+	conn      *websocket.Conn
+	SubjectID int `json:"subjectId"`
 }
 
 // Message types
@@ -53,10 +55,6 @@ type UserStoppedData struct {
 	UserID uint `json:"userId"`
 }
 
-type StartTimerMessage struct {
-	SubjectID int `json:"subjectId"`
-}
-
 type DailyStatsUpdate struct {
 	UserID         uint   `json:"userId"`
 	TotalTime      string `json:"totalTime"`
@@ -92,40 +90,32 @@ func handleSubscription(hf *HandlerFactory, w http.ResponseWriter, r *http.Reque
 	}
 	defer conn.CloseNow()
 
+	subjectIDStr := r.URL.Query().Get("subject")
+	subjectID, err := strconv.Atoi(subjectIDStr)
+	if err != nil || subjectID <= 0 {
+		return fmt.Errorf("missing or invalid subject ID")
+	}
 	sub := &subscriber{
-		user: userCtx,
-		conn: conn,
+		user:      userCtx,
+		conn:      conn,
+		SubjectID: subjectID,
 	}
 
 	hf.Hub.addSubscriber(sub)
 	defer func() {
 		hf.Hub.removeSubscriber(sub)
 
-		// Auto-pause on disconnect
-		if err := models.EndSession(hf.DB, sub.user.ID, 1); err != nil {
-			hf.Hub.logf("Error auto-pausing for user %s: %v", sub.user.Name, err)
-		}
-
-		// Broadcast that user stopped
-		stopMsg := WebSocketMessage{
-			Type: MessageTypeUserStopped,
-			Data: UserStoppedData{UserID: uint(sub.user.ID)},
-		}
-		hf.Hub.broadcast(stopMsg, nil)
-
-		hf.Hub.logf("User %s disconnected - Auto-pausing", sub.user.Name)
 	}()
 
 	courseName := r.PathValue("course")
 	hf.Hub.logf("User %s (ID: %d) joined course: %s", sub.user.Name, sub.user.ID, courseName)
 
 	// Fetch today's stats
-	stats, isActive, activeSession, err := models.GetTodayStats(hf.DB, sub.user.ID, 1)
+	stats, isActive, activeSession, err := models.GetTodayStats(hf.DB, sub.user.ID, subjectID)
 	if err != nil {
 		hf.Hub.logf("Error fetching stats for user %s: %v", sub.user.Name, err)
 	}
 
-	// Send current user list
 	userList := hf.Hub.getUserList()
 	msg := WebSocketMessage{
 		Type: MessageTypeUserList,
@@ -133,6 +123,41 @@ func handleSubscription(hf *HandlerFactory, w http.ResponseWriter, r *http.Reque
 	}
 	if err := hf.Hub.sendToSubscriber(sub, msg); err != nil {
 		hf.Hub.logf("Error sending user list: %v", err)
+	}
+	for _, userInfo := range userList {
+		if userInfo.UserID == uint(sub.user.ID) {
+			continue
+		}
+
+		activeSessions, err := models.GetActiveSessionsForSubject(hf.DB, sub.SubjectID)
+		if err != nil {
+			hf.Hub.logf("Error fetching active sessions: %v", err)
+		}
+		fmt.Println("------------IMPORTANT----------")
+		fmt.Println(activeSessions)
+		fmt.Println("-------------------------------")
+
+		for _, s := range activeSessions {
+			// Do not replay own session
+			if s.UserID == sub.user.ID {
+				continue
+			}
+
+			startTime, err := time.Parse(time.RFC3339, s.StartTime)
+			if err != nil {
+				continue
+			}
+
+			msg := WebSocketMessage{
+				Type: MessageTypeUserStarted,
+				Data: UserStartedData{
+					UserID:      uint(s.UserID),
+					StartedAtMs: startTime.UnixMilli(),
+				},
+			}
+
+			hf.Hub.sendToSubscriber(sub, msg)
+		}
 	}
 
 	// Send initial daily stats
@@ -164,6 +189,7 @@ func handleSubscription(hf *HandlerFactory, w http.ResponseWriter, r *http.Reque
 	hf.Hub.broadcast(joinMsg, sub)
 
 	// Read messages from client
+	// DO WE NEED THIS?
 	for {
 		_, data, err := conn.Read(r.Context())
 		if err != nil {
@@ -187,7 +213,7 @@ func handleSubscription(hf *HandlerFactory, w http.ResponseWriter, r *http.Reque
 
 		switch MessageType(msgType) {
 		case MessageTypeStartTimer:
-			handleStartTimer(hf, sub, rawMsg["data"])
+			handleStartTimer(hf, sub)
 		case MessageTypeStopTimer:
 			handleStopTimer(hf, sub)
 		}
@@ -206,27 +232,16 @@ func handleSubscription(hf *HandlerFactory, w http.ResponseWriter, r *http.Reque
 	return nil
 }
 
-func handleStartTimer(hf *HandlerFactory, sub *subscriber, data interface{}) {
-	// Parse input data
-	var input StartTimerMessage
-	if data != nil {
-		jsonData, _ := json.Marshal(data)
-		_ = json.Unmarshal(jsonData, &input)
-	}
-
-	subjectID := input.SubjectID
-	if subjectID == 0 {
-		subjectID = 1 // Default fallback if not provided
-	}
+func handleStartTimer(hf *HandlerFactory, sub *subscriber) {
 
 	// Start DB session
-	session, err := models.StartSession(hf.DB, sub.user.ID, subjectID)
+	session, err := models.StartSession(hf.DB, sub.user.ID, sub.SubjectID)
 	if err != nil {
 		hf.Hub.logf("Error starting session for user %s: %v", sub.user.Name, err)
 		return
 	}
 
-	hf.Hub.logf("User %s STARTED timer for subject %d", sub.user.Name, subjectID)
+	hf.Hub.logf("User %s STARTED timer for subject %d", sub.user.Name, sub.SubjectID)
 
 	// Parse start time
 	startTime, _ := time.Parse(time.RFC3339, session.StartTime)
@@ -243,13 +258,13 @@ func handleStartTimer(hf *HandlerFactory, sub *subscriber, data interface{}) {
 	hf.Hub.sendToSubscriber(sub, startMsg)
 
 	// Send updated stats to user
-	stats, isActive, _, _ := models.GetTodayStats(hf.DB, sub.user.ID, 1)
+	stats, isActive, _, _ := models.GetTodayStats(hf.DB, sub.user.ID, sub.SubjectID)
 	sendDailyStats(hf, sub, stats, isActive)
 }
 
 func handleStopTimer(hf *HandlerFactory, sub *subscriber) {
 	// End DB session
-	err := models.EndSession(hf.DB, sub.user.ID, 1)
+	err := models.EndSession(hf.DB, sub.user.ID, sub.SubjectID)
 	if err != nil {
 		hf.Hub.logf("Error stopping session for user %s: %v", sub.user.Name, err)
 		return
@@ -265,7 +280,7 @@ func handleStopTimer(hf *HandlerFactory, sub *subscriber) {
 	hf.Hub.broadcast(stopMsg, nil)
 
 	// Send updated stats to user
-	stats, isActive, _, _ := models.GetTodayStats(hf.DB, sub.user.ID, 1)
+	stats, isActive, _, _ := models.GetTodayStats(hf.DB, sub.user.ID, sub.SubjectID)
 	sendDailyStats(hf, sub, stats, isActive)
 }
 
