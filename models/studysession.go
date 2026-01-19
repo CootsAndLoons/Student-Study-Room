@@ -221,31 +221,31 @@ func GetDailyStudyData(db *sqlx.DB, userID int, startDate, endDate string) ([]st
 		GROUP BY study_date
 		ORDER BY study_date ASC
 	`
-	
+
 	var dailyData []struct {
 		Date  string  `json:"date"`
 		Hours float64 `json:"hours"`
 	}
-	
+
 	err := db.Select(&dailyData, query, userID, startDate, endDate)
 	if err != nil {
 		return nil, err
 	}
-	
+
 	// Fill in missing dates with 0 hours
 	result := []struct {
 		Date  string  `json:"date"`
 		Hours float64 `json:"hours"`
 	}{}
-	
+
 	start, _ := time.Parse("2006-01-02", startDate)
 	end, _ := time.Parse("2006-01-02", endDate)
-	
+
 	dataMap := make(map[string]float64)
 	for _, d := range dailyData {
 		dataMap[d.Date] = d.Hours
 	}
-	
+
 	for date := start; !date.After(end); date = date.AddDate(0, 0, 1) {
 		dateStr := date.Format("2006-01-02")
 		hours := dataMap[dateStr]
@@ -257,27 +257,27 @@ func GetDailyStudyData(db *sqlx.DB, userID int, startDate, endDate string) ([]st
 			Hours: hours,
 		})
 	}
-	
+
 	return result, nil
 }
 
 // TEMPORARY: Insert test study data for testing insights
 func InsertTestStudyData(db *sqlx.DB, userID, subjectID int, date string, hours float64) error {
 	totalSeconds := int(hours * 3600)
-	
+
 	tx, err := db.Beginx()
 	if err != nil {
 		return err
 	}
 	defer tx.Rollback()
-	
+
 	// Ensure record exists in daily_study_stats
 	queryStatInit := `INSERT OR IGNORE INTO daily_study_stats (user_id, subject_id, study_date) VALUES (?, ?, ?)`
 	_, err = tx.Exec(queryStatInit, userID, subjectID, date)
 	if err != nil {
 		return err
 	}
-	
+
 	// Update the stats
 	queryStatUpdate := `
 		UPDATE daily_study_stats 
@@ -291,7 +291,7 @@ func InsertTestStudyData(db *sqlx.DB, userID, subjectID int, date string, hours 
 	if err != nil {
 		return err
 	}
-	
+
 	return tx.Commit()
 }
 
@@ -319,12 +319,45 @@ func GetWeeklyLeaderboard(db *sqlx.DB, startDate, endDate string) ([]Leaderboard
 		ORDER BY total_seconds DESC
 		LIMIT 50
 	`
-	
+
 	var entries []LeaderboardEntry
 	err := db.Select(&entries, query, startDate, endDate)
 	if err != nil {
 		return nil, err
 	}
-	
+
 	return entries, nil
+}
+
+func GetActiveSessionsForSubject(db *sqlx.DB, subjectID int) ([]StudySession, error) {
+	var sessions []StudySession
+	err := db.Select(&sessions, `
+        SELECT *
+        FROM study_sessions
+        WHERE subject_id = ?
+          AND end_time IS NULL
+    `, subjectID)
+	return sessions, err
+}
+
+func GetActiveSessionsForUsers(db *sqlx.DB, userIDs []int) ([]StudySession, error) {
+	if len(userIDs) == 0 {
+		return []StudySession{}, nil
+	}
+
+	query, args, err := sqlx.In(`
+        SELECT *
+        FROM study_sessions
+        WHERE user_id IN (?)
+          AND end_time IS NULL
+    `, userIDs)
+
+	if err != nil {
+		return nil, err
+	}
+
+	var sessions []StudySession
+	query = db.Rebind(query)
+	err = db.Select(&sessions, query, args...)
+	return sessions, err
 }

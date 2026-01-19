@@ -58,9 +58,7 @@ func main() {
 	http.HandleFunc("POST /api/insights/test-data", handlerFactory.Authenticate(handlerFactory.AddTestDataHandler))
 
 	http.HandleFunc("GET /leaderboard", handlerFactory.Authenticate(handlerFactory.ShowLeaderboardHandler))
-	
-	http.HandleFunc("GET /api/subjects", handlerFactory.Authenticate(handlerFactory.GetSubjectsHandler))
-	
+
 	http.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 
 	logger.Info("Server starting on http://localhost:8000")
