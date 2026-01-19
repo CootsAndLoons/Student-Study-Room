@@ -23,7 +23,13 @@ type HandlerFactory struct {
 }
 
 func NewHandlerFactory(logger *logger.CustomLogger, db *sqlx.DB, courseService *services.CourseService) (*HandlerFactory, error) {
-	templates, err := template.ParseGlob("static/views/*.html")
+	funcMap := template.FuncMap{
+		"add": func(a, b int) int {
+			return a + b
+		},
+	}
+	
+	templates, err := template.New("").Funcs(funcMap).ParseGlob("static/views/*.html")
 	if err != nil {
 		return nil, err
 	}

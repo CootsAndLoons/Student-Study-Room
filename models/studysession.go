@@ -286,3 +286,37 @@ func InsertTestStudyData(db *sqlx.DB, userID, subjectID int, date string, hours 
 	
 	return tx.Commit()
 }
+
+// LeaderboardEntry represents a user's weekly study time
+type LeaderboardEntry struct {
+	UserID           int    `db:"user_id"`
+	Name             string `db:"name"`
+	TotalSeconds     int    `db:"total_seconds"`
+	FormattedTime    string
+	ProfilePicBase64 string
+}
+
+// GetWeeklyLeaderboard returns users ranked by total study time for a given week
+func GetWeeklyLeaderboard(db *sqlx.DB, startDate, endDate string) ([]LeaderboardEntry, error) {
+	query := `
+		SELECT 
+			u.id as user_id,
+			u.name,
+			COALESCE(SUM(dss.total_time_seconds), 0) as total_seconds
+		FROM users u
+		LEFT JOIN daily_study_stats dss ON u.id = dss.user_id 
+			AND dss.study_date BETWEEN ? AND ?
+		GROUP BY u.id, u.name
+		HAVING total_seconds > 0
+		ORDER BY total_seconds DESC
+		LIMIT 50
+	`
+	
+	var entries []LeaderboardEntry
+	err := db.Select(&entries, query, startDate, endDate)
+	if err != nil {
+		return nil, err
+	}
+	
+	return entries, nil
+}

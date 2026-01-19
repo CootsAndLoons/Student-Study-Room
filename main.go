@@ -56,6 +56,8 @@ func main() {
 	http.HandleFunc("GET /api/insights/stats", handlerFactory.Authenticate(handlerFactory.GetStudyStatsHandler))
 	http.HandleFunc("GET /api/insights/heatmap", handlerFactory.Authenticate(handlerFactory.GetHeatmapDataHandler))
 	http.HandleFunc("POST /api/insights/test-data", handlerFactory.Authenticate(handlerFactory.AddTestDataHandler))
+
+	http.HandleFunc("GET /leaderboard", handlerFactory.Authenticate(handlerFactory.ShowLeaderboardHandler))
 	
 	http.HandleFunc("GET /api/subjects", handlerFactory.Authenticate(handlerFactory.GetSubjectsHandler))
 	
