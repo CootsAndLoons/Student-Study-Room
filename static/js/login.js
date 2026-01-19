@@ -24,11 +24,6 @@
             errorDiv.textContent = "Invalid email or password.";
             errorDiv.style.display = 'block';
           } else if (response.ok) {
-            // Server returned 200 OK but didn't redirect -> Should not happen for success logic anymore, but safe to keep or adjust
-             // If the server sends 200 with content (like a template), we might want to just handle it or treat as error if we expected redirect.
-             // For now, assuming if not redirected and 200, it might be an issue or just a re-render.
-             // But with the fix, failures are 401.
-             // Let's assume 200 ok without redirect is unexpected success or just stay on page.
             console.log("Unexpected 200 response without redirect.");
           } else {
             // Server returned other error code
