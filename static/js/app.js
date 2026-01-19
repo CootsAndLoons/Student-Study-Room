@@ -51,7 +51,9 @@ form.addEventListener("submit", async (e) => {
       const subjectDiv = document.createElement("div");
       subjectDiv.className = "subject-item";
       subjectDiv.setAttribute("data-id", subject.id);
-      subjectDiv.innerHTML = `<h3>${subject.name}</h3>`;
+      const h3 = document.createElement("h3");
+      h3.textContent = subject.name;
+      subjectDiv.appendChild(h3);
       subjectsList.appendChild(subjectDiv);
 
       dialog.close();
