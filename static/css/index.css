@@ -124,7 +124,6 @@ main {
 }
 
 .title-box {
-/* Removed card styling to better integrate with background */
     background: transparent !important;
 }
 
@@ -308,7 +307,7 @@ footer {
          gap: 15px;
     }
 }
-/* Stats Section */
+
 .stats-section {
     padding: 40px 20px;
     width: 100%;
@@ -320,7 +319,7 @@ footer {
     border: 2px solid var(--border-color);
     border-radius: 20px;
     padding: 40px;
-    max-width: 1200px;
+    max-width: 1400px;
     margin: 0 auto;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
 }
