@@ -109,6 +109,10 @@ func EndSession(db *sqlx.DB, userID, subjectID int) error {
 	}
 	defer tx.Rollback()
 
+	fmt.Println("---------")
+	fmt.Println("This is reached")
+	fmt.Println("---------")
+
 	// Find active session
 	var session StudySession
 	// Get the most recent open session
@@ -123,6 +127,10 @@ func EndSession(db *sqlx.DB, userID, subjectID int) error {
 	} else if err != nil {
 		return err
 	}
+
+	fmt.Println("---------")
+	fmt.Println(session.StartTime)
+	fmt.Println("---------")
 
 	// Calculate duration
 	startT, err := time.Parse(time.RFC3339, session.StartTime)
