@@ -10,7 +10,7 @@ require (
 )
 
 require (
-	github.com/coder/websocket v1.8.14 // indirect
+	github.com/coder/websocket v1.8.14 
 	github.com/gorilla/securecookie v1.1.2 // indirect
 )
 

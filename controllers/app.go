@@ -58,25 +58,6 @@ func (hf *HandlerFactory) AddSubject(w http.ResponseWriter, r *http.Request) {
 
 }
 
-// GetSubjectsHandler returns all subjects for the current user (for API calls)
-func (hf *HandlerFactory) GetSubjectsHandler(w http.ResponseWriter, r *http.Request) {
-	user := customContext.GetUserContext(r.Context())
-	
-	hf.Logger.Info("Fetching subjects for user ID:", user.ID)
-	
-	subjects, err := models.GetUserSubjects(hf.DB, user.ID)
-	if err != nil {
-		hf.Logger.Error("Problem getting subjects", err)
-		http.Error(w, "Failed to load subjects", http.StatusInternalServerError)
-		return
-	}
-	
-	hf.Logger.Info("Found subjects:", len(subjects))
-	
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(subjects)
-}
-
 /*
 func (hf *HandlerFactory) EnterStudyRoom(w http.ResponseWriter, r *http.Request) {
 	c, err := websocket.Accept(w, r, nil)

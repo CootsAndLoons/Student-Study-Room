@@ -1,6 +1,10 @@
 package models
 
-import "github.com/jmoiron/sqlx"
+import (
+	"os"
+
+	"github.com/jmoiron/sqlx"
+)
 
 type User struct {
 	ID             int    `db:"id"`
@@ -63,4 +67,18 @@ func UpdateEmail(db *sqlx.DB, id int, email string) error {
 		return err
 	}
 	return nil
+}
+
+func UpdateProfilePicture(db *sqlx.DB, id int, imageSrc string) error {
+	pfp, err := os.ReadFile(imageSrc)
+	if err != nil {
+		return err
+	}
+	sql := `UPDATE users SET pfp = ? WHERE id = ?;`
+	_, err = db.Exec(sql, pfp, id)
+	if err != nil {
+		return err
+	}
+	return nil
+
 }
