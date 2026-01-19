@@ -208,35 +208,123 @@ func GetTodayStats(db *sqlx.DB, userID, subjectID int) (*DailyStudyStat, bool, *
 	return stat, false, nil, nil
 }
 
-func GetActiveSessionsForSubject(db *sqlx.DB, subjectID int) ([]StudySession, error) {
-	var sessions []StudySession
-	err := db.Select(&sessions, `
-        SELECT *
-        FROM study_sessions
-        WHERE subject_id = ?
-          AND end_time IS NULL
-    `, subjectID)
-	return sessions, err
-}
-
-func GetActiveSessionsForUsers(db *sqlx.DB, userIDs []int) ([]StudySession, error) {
-	if len(userIDs) == 0 {
-		return []StudySession{}, nil
+// GetDailyStudyData returns daily study hours for a user across all subjects
+func GetDailyStudyData(db *sqlx.DB, userID int, startDate, endDate string) ([]struct {
+	Date  string  `json:"date"`
+	Hours float64 `json:"hours"`
+}, error) {
+	query := `
+		SELECT study_date as date, 
+		       CAST(SUM(total_time_seconds) AS REAL) / 3600.0 as hours
+		FROM daily_study_stats
+		WHERE user_id = ? AND study_date BETWEEN ? AND ?
+		GROUP BY study_date
+		ORDER BY study_date ASC
+	`
+	
+	var dailyData []struct {
+		Date  string  `json:"date"`
+		Hours float64 `json:"hours"`
 	}
-
-	query, args, err := sqlx.In(`
-        SELECT *
-        FROM study_sessions
-        WHERE user_id IN (?)
-          AND end_time IS NULL
-    `, userIDs)
-
+	
+	err := db.Select(&dailyData, query, userID, startDate, endDate)
 	if err != nil {
 		return nil, err
 	}
+	
+	// Fill in missing dates with 0 hours
+	result := []struct {
+		Date  string  `json:"date"`
+		Hours float64 `json:"hours"`
+	}{}
+	
+	start, _ := time.Parse("2006-01-02", startDate)
+	end, _ := time.Parse("2006-01-02", endDate)
+	
+	dataMap := make(map[string]float64)
+	for _, d := range dailyData {
+		dataMap[d.Date] = d.Hours
+	}
+	
+	for date := start; !date.After(end); date = date.AddDate(0, 0, 1) {
+		dateStr := date.Format("2006-01-02")
+		hours := dataMap[dateStr]
+		result = append(result, struct {
+			Date  string  `json:"date"`
+			Hours float64 `json:"hours"`
+		}{
+			Date:  dateStr,
+			Hours: hours,
+		})
+	}
+	
+	return result, nil
+}
 
-	var sessions []StudySession
-	query = db.Rebind(query)
-	err = db.Select(&sessions, query, args...)
-	return sessions, err
+// TEMPORARY: Insert test study data for testing insights
+func InsertTestStudyData(db *sqlx.DB, userID, subjectID int, date string, hours float64) error {
+	totalSeconds := int(hours * 3600)
+	
+	tx, err := db.Beginx()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	
+	// Ensure record exists in daily_study_stats
+	queryStatInit := `INSERT OR IGNORE INTO daily_study_stats (user_id, subject_id, study_date) VALUES (?, ?, ?)`
+	_, err = tx.Exec(queryStatInit, userID, subjectID, date)
+	if err != nil {
+		return err
+	}
+	
+	// Update the stats
+	queryStatUpdate := `
+		UPDATE daily_study_stats 
+		SET total_time_seconds = total_time_seconds + ?,
+		    session_count = session_count + 1,
+		    first_start_time = COALESCE(first_start_time, '09:00'),
+		    last_end_time = '17:00'
+		WHERE user_id = ? AND subject_id = ? AND study_date = ?
+	`
+	_, err = tx.Exec(queryStatUpdate, totalSeconds, userID, subjectID, date)
+	if err != nil {
+		return err
+	}
+	
+	return tx.Commit()
+}
+
+// LeaderboardEntry represents a user's weekly study time
+type LeaderboardEntry struct {
+	UserID           int    `db:"user_id"`
+	Name             string `db:"name"`
+	TotalSeconds     int    `db:"total_seconds"`
+	FormattedTime    string
+	ProfilePicBase64 string
+}
+
+// GetWeeklyLeaderboard returns users ranked by total study time for a given week
+func GetWeeklyLeaderboard(db *sqlx.DB, startDate, endDate string) ([]LeaderboardEntry, error) {
+	query := `
+		SELECT 
+			u.id as user_id,
+			u.name,
+			COALESCE(SUM(dss.total_time_seconds), 0) as total_seconds
+		FROM users u
+		LEFT JOIN daily_study_stats dss ON u.id = dss.user_id 
+			AND dss.study_date BETWEEN ? AND ?
+		GROUP BY u.id, u.name
+		HAVING total_seconds > 0
+		ORDER BY total_seconds DESC
+		LIMIT 50
+	`
+	
+	var entries []LeaderboardEntry
+	err := db.Select(&entries, query, startDate, endDate)
+	if err != nil {
+		return nil, err
+	}
+	
+	return entries, nil
 }
