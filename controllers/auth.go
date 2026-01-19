@@ -52,8 +52,12 @@ func (hf *HandlerFactory) SignUp(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
-
-	err = models.CreateUser(hf.DB, name, email, encryptedPassword, encryptedAPIKey)
+	defaultPfp, err := os.ReadFile("static/images/cat5.jpeg")
+	if err != nil {
+		hf.Logger.Error("Can't read default profile picture", err)
+		defaultPfp = nil
+	}
+	err = models.CreateUser(hf.DB, name, email, encryptedPassword, encryptedAPIKey, defaultPfp)
 	if err != nil {
 		hf.Logger.Error("Can't create user", err)
 		hf.Render(w, "signup", map[string]interface{}{

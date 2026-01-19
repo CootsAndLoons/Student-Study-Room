@@ -2,24 +2,39 @@
       let currentPeriod = 'day';
       let studyChart = null;
 
-      // Sample study data - replace with actual data from backend
-      const studyData = generateSampleData();
+      // Actual study data from backend
+      let studyData = {};
+      let heatmapData = {};
+      let statsCache = {};
 
-      function generateSampleData() {
-        const data = {};
-        const today = new Date();
-        for (let i = 365; i >= 0; i--) {
-          const date = new Date(today);
-          date.setDate(date.getDate() - i);
-          const dateStr = date.toISOString().split('T')[0];
-          // 30% chance of no study, otherwise random study time between 0 and 8 hours
-          data[dateStr] = Math.random() < 0.3 ? 0 : Math.random() * 8;
+      // Fetch actual study data from backend using the working endpoint
+      async function loadStudyData(startDate, endDate) {
+        try {
+          const response = await fetch(`/api/insights/date-range?startDate=${startDate}&endDate=${endDate}`);
+          if (!response.ok) throw new Error('Failed to fetch study data');
+          const data = await response.json();
+          
+          // For heatmap, we need to aggregate by date from subjects
+          // Since we don't have daily breakdown per subject, return total per period
+          // This is a simplified version - for detailed daily data, you'd need a different endpoint
+          const dataMap = {};
+          
+          // Put all the time on the end date as a simple approach
+          // (This is a limitation - ideally you'd have daily breakdown)
+          if (data.subjects && data.subjects.length > 0) {
+            const totalSeconds = data.subjects.reduce((sum, s) => sum + s.totalTime, 0);
+            dataMap[endDate] = totalSeconds / 3600;
+          }
+          
+          return dataMap;
+        } catch (error) {
+          console.error('Error loading study data:', error);
+          return {};
         }
-        return data;
       }
 
       // Get chart data based on period
-      function getChartData(period) {
+      async function getChartData(period) {
         const labels = [];
         const currentData = [];
         const barColors = [];
@@ -28,17 +43,14 @@
         
         switch(period) {
           case 'day':
-            days = 24; // 24 hours
-            for (let i = days - 1; i >= 0; i--) {
-              const hour = 24 - i;
-              labels.push(`${hour}:00`);
-              
-              // For day view, we'll show hourly data (simulated)
-              const currentHour = Math.random() * 0.5; // 0-30 min of study per hour
-              
-              currentData.push(currentHour.toFixed(2));
-              barColors.push('rgba(40, 117, 166, 0.8)');
-            }
+            // For day view, show cumulative total for today
+            const today = new Date().toISOString().split('T')[0];
+            const todayHours = studyData[today] || 0;
+            
+            // Show as single bar for today
+            labels.push('Today');
+            currentData.push(todayHours.toFixed(2));
+            barColors.push('rgba(40, 117, 166, 0.8)');
             break;
             
           case 'week':
@@ -120,9 +132,9 @@
         }
       }
 
-      function updateChart(period) {
+      async function updateChart(period) {
         if (studyChart) {
-          const { labels, currentData, barColors } = getChartData(period);
+          const { labels, currentData, barColors } = await getChartData(period);
           
           studyChart.data.labels = labels;
           studyChart.data.datasets[0].label = getCurrentLabel(period);
@@ -135,9 +147,9 @@
       }
 
       // Initialize Chart
-      function initChart(period = 'day') {
+      async function initChart(period = 'day') {
         const ctx = document.getElementById('studyChart').getContext('2d');
-        const { labels, currentData, barColors } = getChartData(period);
+        const { labels, currentData, barColors } = await getChartData(period);
 
         studyChart = new Chart(ctx, {
           type: 'bar',
@@ -177,7 +189,7 @@
       }
 
       // Initialize Heatmap (GitHub style)
-      function initHeatmap() {
+      async function initHeatmap() {
         const heatmap = document.getElementById('heatmap');
         const tooltip = document.getElementById('heatmapTooltip');
         
@@ -189,6 +201,13 @@
         const endDate = new Date(today);
         const startDate = new Date(today);
         startDate.setDate(startDate.getDate() - 364);
+        
+        // Ensure we have data loaded
+        if (Object.keys(studyData).length === 0) {
+          const startDateStr = formatDateForInput(startDate);
+          const endDateStr = formatDateForInput(endDate);
+          studyData = await loadStudyData(startDateStr, endDateStr);
+        }
         
         // Adjust to start on Sunday
         const dayOfWeek = startDate.getDay();
@@ -279,147 +298,105 @@
       }
 
       // Calculate statistics
-      function calculateStats(period = 'week') {
-        const values = Object.values(studyData);
-        const total = values.reduce((sum, val) => sum + val, 0);
+      async function calculateStats(period = 'week') {
+        let startDate, endDate;
+        const today = new Date();
+        
+        // Calculate date range based on period
+        switch(period) {
+          case 'day':
+            startDate = new Date(today);
+            endDate = new Date(today);
+            break;
+          case 'week':
+            endDate = new Date(today);
+            startDate = new Date(today);
+            startDate.setDate(startDate.getDate() - 6);
+            break;
+          case 'month':
+            endDate = new Date(today);
+            startDate = new Date(today);
+            startDate.setDate(startDate.getDate() - 29);
+            break;
+          case 'year':
+            // For year tab, fetch ALL-TIME data from the very beginning
+            endDate = new Date(today);
+            startDate = new Date('2000-01-01'); // Start from a very early date to get all data
+            break;
+        }
+        
+        const startDateStr = formatDateForInput(startDate);
+        const endDateStr = formatDateForInput(endDate);
+        
+        try {
+          // Use the same working endpoint as the pie chart
+          const response = await fetch(`/api/insights/date-range?startDate=${startDateStr}&endDate=${endDateStr}`);
+          if (!response.ok) throw new Error('Failed to fetch stats');
+          const data = await response.json();
+          
+          // Calculate stats from subject data
+          const totalSeconds = data.subjects.reduce((sum, subject) => sum + subject.totalTime, 0);
+          const totalHours = totalSeconds / 3600;
+          
+          // Calculate days in period
+          const dayCount = Math.ceil((new Date(endDateStr) - new Date(startDateStr)) / (1000 * 60 * 60 * 24)) + 1;
+          const avgDailyHours = dayCount > 0 ? totalHours / dayCount : 0;
+          
+          // For streak calculation, we'd need daily breakdown, so estimate for now
+          const studyDaysCount = data.subjects.length > 0 ? Math.ceil(totalHours / 2) : 0; // Rough estimate
+          const highestStreak = Math.min(studyDaysCount, 7); // Conservative estimate
+          
+          const stats = {
+            totalHours: totalHours,
+            avgDailyHours: avgDailyHours,
+            highestStreak: highestStreak,
+            studyDaysCount: studyDaysCount
+          };
+          
+          statsCache[period] = { stats: stats };
         
         // Special handling for Day tab
         if (period === 'day') {
-          // Simulated data for today's session
-          const totalSeconds = Math.floor(Math.random() * 7200); // 0-2 hours in seconds
-          const maxStreakSeconds = Math.floor(Math.random() * totalSeconds); // Max streak less than total
-          
-          // Random start time (between 8am and 6pm)
-          const startHour = 8 + Math.floor(Math.random() * 10);
-          const startMinute = Math.floor(Math.random() * 60);
-          
-          // End time (after start time)
-          const endHour = startHour + Math.floor(Math.random() * 3);
-          const endMinute = Math.floor(Math.random() * 60);
-          
-          // Format time as HH:MM:SS
-          const formatTime = (seconds) => {
-            const h = Math.floor(seconds / 3600);
-            const m = Math.floor((seconds % 3600) / 60);
-            const s = seconds % 60;
-            return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-          };
-          
-          // Format clock time as HH:MM
-          const formatClock = (hour, minute) => {
-            return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
-          };
           
           // Update stat cards for day view
-          document.getElementById('totalHours').textContent = formatTime(totalSeconds);
+          document.getElementById('totalHours').textContent = stats.totalHours.toFixed(1) + 'h';
           document.querySelector('.stat-card:nth-child(1) .stat-label').textContent = 'Total Today';
           document.querySelector('.stat-card:nth-child(1) .stat-comparison').textContent = 'Today\'s session';
           
           // Show second stat card for day
-          document.querySelector('.stat-card:nth-child(2)').style.display = 'block';
+          document.querySelector('.stat-card:nth-child(2)').style.display = 'none';
           
-          document.getElementById('thisWeek').textContent = formatTime(maxStreakSeconds);
-          document.querySelector('.stat-card:nth-child(2) .stat-label').textContent = 'Max Streak';
-          document.getElementById('weekComparison').textContent = 'Longest focus session';
-          document.getElementById('weekComparison').className = 'stat-comparison neutral';
-          
-          document.getElementById('avgDaily').textContent = formatClock(startHour, startMinute);
-          document.querySelector('.stat-card:nth-child(3) .stat-label').textContent = 'Started';
-          document.getElementById('avgComparison').textContent = 'First session today';
+          document.getElementById('avgDaily').textContent = stats.avgDailyHours.toFixed(1) + 'h';
+          document.querySelector('.stat-card:nth-child(3) .stat-label').textContent = 'Average';
+          document.getElementById('avgComparison').textContent = 'Daily average';
           document.getElementById('avgComparison').className = 'stat-comparison neutral';
           
-          document.getElementById('currentStreak').textContent = formatClock(endHour, endMinute);
-          document.querySelector('.stat-card:nth-child(4) .stat-label').textContent = 'Last End';
-          document.getElementById('streakMessage').textContent = 'Most recent session';
-          document.getElementById('streakMessage').className = 'stat-comparison neutral';
+          document.getElementById('currentStreak').textContent = stats.highestStreak;
+          document.querySelector('.stat-card:nth-child(4) .stat-label').textContent = 'Highest Streak';
+          document.getElementById('streakMessage').textContent = stats.highestStreak > 0 ? 'Days in a row!' : 'Start your streak!';
+          document.getElementById('streakMessage').className = stats.highestStreak > 0 ? 'stat-comparison positive' : 'stat-comparison neutral';
           
           return;
         }
         
         // Original logic for other periods
-        let currentPeriodData = [];
-        let previousPeriodData = [];
-        let periodLabel = '';
-        let comparisonLabel = '';
         let totalLabel = 'Total Hours';
-        let totalComparison = 'For the year';
+        let totalComparison = 'For the period';
         
         switch(period) {
           case 'week':
-            // This week (last 7 days) vs Previous week
-            for (let i = 6; i >= 0; i--) {
-              const date = new Date();
-              date.setDate(date.getDate() - i);
-              const dateStr = date.toISOString().split('T')[0];
-              currentPeriodData.push(studyData[dateStr] || 0);
-            }
-            
-            for (let i = 13; i >= 7; i--) {
-              const date = new Date();
-              date.setDate(date.getDate() - i);
-              const dateStr = date.toISOString().split('T')[0];
-              previousPeriodData.push(studyData[dateStr] || 0);
-            }
-            periodLabel = 'This Week';
-            comparisonLabel = 'last week';
             totalLabel = 'Total Week';
             totalComparison = 'Last 7 days';
             break;
-            
           case 'month':
-            // This month (last 30 days) vs Previous month
-            for (let i = 29; i >= 0; i--) {
-              const date = new Date();
-              date.setDate(date.getDate() - i);
-              const dateStr = date.toISOString().split('T')[0];
-              currentPeriodData.push(studyData[dateStr] || 0);
-            }
-            
-            for (let i = 59; i >= 30; i--) {
-              const date = new Date();
-              date.setDate(date.getDate() - i);
-              const dateStr = date.toISOString().split('T')[0];
-              previousPeriodData.push(studyData[dateStr] || 0);
-            }
-            periodLabel = 'This Month';
-            comparisonLabel = 'last month';
             totalLabel = 'Total Month';
             totalComparison = 'Last 30 days';
             break;
-            
           case 'year':
-            // This year (last 365 days) vs Previous year
-            for (let i = 364; i >= 0; i--) {
-              const date = new Date();
-              date.setDate(date.getDate() - i);
-              const dateStr = date.toISOString().split('T')[0];
-              currentPeriodData.push(studyData[dateStr] || 0);
-            }
-            
-            for (let i = 729; i >= 365; i--) {
-              const date = new Date();
-              date.setDate(date.getDate() - i);
-              const dateStr = date.toISOString().split('T')[0];
-              previousPeriodData.push(studyData[dateStr] || 0);
-            }
-            periodLabel = 'This Year';
-            comparisonLabel = 'last year';
             totalLabel = 'Total Hours';
-            totalComparison = 'For the year';
+            totalComparison = 'All time';
             break;
         }
-        
-        const currentTotal = currentPeriodData.reduce((sum, val) => sum + val, 0);
-        const previousTotal = previousPeriodData.reduce((sum, val) => sum + val, 0);
-        const difference = currentTotal - previousTotal;
-        
-        // Daily average for current period
-        const avgCurrent = currentTotal / currentPeriodData.length;
-        const avgPrevious = previousTotal / previousPeriodData.length;
-        const avgDifference = avgCurrent - avgPrevious;
-        
-        // Streak (randomized 0-9 for demo)
-        let streak = Math.floor(Math.random() * 10);
         
         // Update UI - restore original labels
         document.querySelector('.stat-card:nth-child(1) .stat-label').textContent = totalLabel;
@@ -429,48 +406,21 @@
         document.querySelector('.stat-card:nth-child(2)').style.display = 'none';
         
         document.querySelector('.stat-card:nth-child(3) .stat-label').textContent = 'Daily Average';
-        
         document.querySelector('.stat-card:nth-child(4) .stat-label').textContent = 'Highest Streak';
         
-        // For year tab, show total of all data; for week/month, show period total
-        if (period === 'year') {
-          document.getElementById('totalHours').textContent = total.toFixed(0);
-        } else {
-          document.getElementById('totalHours').textContent = currentTotal.toFixed(1) + 'h';
-        }
-        
-        document.getElementById('thisWeek').textContent = currentTotal.toFixed(1) + 'h';
-        document.getElementById('avgDaily').textContent = avgCurrent.toFixed(1) + 'h';
-        document.getElementById('currentStreak').textContent = streak;
-        
-        // Display comparison (not shown but kept for consistency)
-        const comparisonEl = document.getElementById('weekComparison');
-        if (difference > 0) {
-          comparisonEl.textContent = `+${difference.toFixed(1)}h than ${comparisonLabel}`;
-          comparisonEl.className = 'stat-comparison positive';
-        } else if (difference < 0) {
-          comparisonEl.textContent = `${difference.toFixed(1)}h than ${comparisonLabel}`;
-          comparisonEl.className = 'stat-comparison negative';
-        } else {
-          comparisonEl.textContent = `Same as ${comparisonLabel}`;
-          comparisonEl.className = 'stat-comparison neutral';
-        }
+        // Update with real data from API
+        document.getElementById('totalHours').textContent = stats.totalHours.toFixed(1) + 'h';
+        document.getElementById('avgDaily').textContent = stats.avgDailyHours.toFixed(1) + 'h';
+        document.getElementById('currentStreak').textContent = stats.highestStreak;
         
         // Display daily average comparison
         const avgComparisonEl = document.getElementById('avgComparison');
-        if (avgDifference > 0) {
-          avgComparisonEl.textContent = `+${avgDifference.toFixed(1)}h than previous period`;
-          avgComparisonEl.className = 'stat-comparison positive';
-        } else if (avgDifference < 0) {
-          avgComparisonEl.textContent = `${avgDifference.toFixed(1)}h than previous period`;
-          avgComparisonEl.className = 'stat-comparison negative';
-        } else {
-          avgComparisonEl.textContent = 'Same as previous period';
-          avgComparisonEl.className = 'stat-comparison neutral';
-        }
+        avgComparisonEl.textContent = `${stats.studyDaysCount} days studied`;
+        avgComparisonEl.className = 'stat-comparison neutral';
         
         // Display streak message
         const streakMessageEl = document.getElementById('streakMessage');
+        const streak = stats.highestStreak;
         if (streak === 0) {
           streakMessageEl.textContent = 'Start your streak today!';
           streakMessageEl.className = 'stat-comparison neutral';
@@ -484,16 +434,29 @@
           streakMessageEl.textContent = 'Amazing consistency! ⭐';
           streakMessageEl.className = 'stat-comparison positive';
         }
+        } catch (error) {
+          console.error('Error calculating stats:', error);
+        }
       }
 
       // Initialize everything on page load
-      window.addEventListener('DOMContentLoaded', () => {
+      window.addEventListener('DOMContentLoaded', async () => {
+        // Load initial data for the past year
+        const today = new Date();
+        const yearAgo = new Date();
+        yearAgo.setDate(yearAgo.getDate() - 364);
+        
+        const startDateStr = formatDateForInput(yearAgo);
+        const endDateStr = formatDateForInput(today);
+        
+        studyData = await loadStudyData(startDateStr, endDateStr);
+        
         initPeriodTabs();
-        calculateStats(currentPeriod);
-        initChart(currentPeriod);
+        await calculateStats(currentPeriod);
+        await initChart(currentPeriod);
         updateChartTitle(currentPeriod);
         updateSubjectBreakdownForPeriod(currentPeriod);
-        initHeatmap();
+        await initHeatmap();
         initDateRangePicker();
       });
 
@@ -540,7 +503,7 @@
       }
 
       // Apply custom period selection
-      function applyCustomPeriod() {
+      async function applyCustomPeriod() {
         const startDateInput = document.getElementById('customStartDate');
         const endDateInput = document.getElementById('customEndDate');
         
@@ -557,11 +520,14 @@
           return;
         }
         
+        // Load data for custom period if not already loaded
+        const startDateStr = formatDateForInput(startDate);
+        const endDateStr = formatDateForInput(endDate);
+        studyData = await loadStudyData(startDateStr, endDateStr);
+        
         updateForCustomPeriod(startDate, endDate);
         
         // Update Subject Breakdown for custom period
-        const startDateStr = formatDateForInput(startDate);
-        const endDateStr = formatDateForInput(endDate);
         
         // Set the values in the date range analysis inputs
         document.getElementById('startDate').value = startDateStr;
@@ -695,9 +661,9 @@
       }
 
       // Update all data visualizations for the selected period
-      function updateForPeriod(period) {
-        calculateStats(period);
-        updateChart(period);
+      async function updateForPeriod(period) {
+        await calculateStats(period);
+        await updateChart(period);
         updateChartTitle(period);
         updateSubjectBreakdownForPeriod(period);
       }

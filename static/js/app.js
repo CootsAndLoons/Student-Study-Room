@@ -47,13 +47,15 @@ form.addEventListener("submit", async (e) => {
         noSubjectsMsg.remove();
       }
 
-      // Add the new subject to the page
       const subjectDiv = document.createElement("div");
       subjectDiv.className = "subject-item";
       subjectDiv.setAttribute("data-id", subject.id);
-      const h3 = document.createElement("h3");
-      h3.textContent = subject.name;
-      subjectDiv.appendChild(h3);
+      subjectDiv.innerHTML = `
+        <div class="subject-item-header">
+          <h3>${subject.name}</h3>
+          <span class="subject-time" data-subject-id="${subject.id}">00:00:00</span>
+        </div>
+      `;
       subjectsList.appendChild(subjectDiv);
 
       dialog.close();

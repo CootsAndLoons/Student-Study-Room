@@ -53,6 +53,12 @@ func main() {
 
 	http.HandleFunc("GET /insights", handlerFactory.Authenticate(handlerFactory.ShowInsightsHandler))
 	http.HandleFunc("GET /api/insights/date-range", handlerFactory.Authenticate(handlerFactory.GetStudyDataByDateRangeHandler))
+	http.HandleFunc("GET /api/insights/stats", handlerFactory.Authenticate(handlerFactory.GetStudyStatsHandler))
+	http.HandleFunc("GET /api/insights/heatmap", handlerFactory.Authenticate(handlerFactory.GetHeatmapDataHandler))
+	http.HandleFunc("POST /api/insights/test-data", handlerFactory.Authenticate(handlerFactory.AddTestDataHandler))
+
+	http.HandleFunc("GET /leaderboard", handlerFactory.Authenticate(handlerFactory.ShowLeaderboardHandler))
+
 	http.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 
 	logger.Info("Server starting on http://localhost:8000")

@@ -20,3 +20,7 @@ func GetUserContext(ctx context.Context) *models.User {
 	}
 	return user
 }
+
+func UpdateUserInContext(ctx context.Context, user *models.User) context.Context {
+	return context.WithValue(ctx, UserKey, user)
+}

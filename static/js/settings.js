@@ -8,9 +8,32 @@ function closePicModal(event) {
   }
 }
 
-function selectProfilePic(imageSrc) {
-  document.getElementById("currentProfilePicImg").src = imageSrc;
-  closePicModal();
+async function selectProfilePic(imageSrc) {
+  try {
+    const imageNumber = imageSrc.match(/cat(\d)\.jpeg/)[1];
+
+    const response = await fetch("/settings", {
+      method: "PATCH",
+      credentials: "same-origin",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        pfp: `static/images/cat${imageNumber}.jpeg`,
+      }),
+    });
+
+    if (!response.ok) {
+      alert("Failed to update profile picture");
+      return;
+    }
+
+    document.getElementById("currentProfilePicImg").src = imageSrc;
+    closePicModal();
+  } catch (err) {
+    console.error(err);
+    alert("Unexpected error");
+  }
   console.log(`Profile picture changed to ${imageSrc}`);
 }
 
@@ -94,7 +117,7 @@ async function saveEmail() {
 
         if (response.status === 409) {
           alert(
-            "This email address is already in use. Please use a different email."
+            "This email address is already in use. Please use a different email.",
           );
         } else {
           alert("Failed to update email: " + errorText);
@@ -167,7 +190,7 @@ async function savePassword() {
 function signOut() {
   if (confirm("Are you sure you want to sign out?")) {
     alert(
-      "You would be signed out\n(Frontend only - not connected to backend)"
+      "You would be signed out\n(Frontend only - not connected to backend)",
     );
     // In a real app: window.location.href = '/logout';
   }

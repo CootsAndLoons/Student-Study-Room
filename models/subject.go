@@ -30,7 +30,7 @@ func AddUserSubject(db *sqlx.DB, userID int, name string) (*Subject, error) {
 }
 
 func GetUserSubjects(db *sqlx.DB, userID int) ([]Subject, error) {
-	query := `SELECT * FROM subjects WHERE user_id = ? ORDER BY name DESC`
+	query := `SELECT id, user_id, name FROM subjects WHERE user_id = ? ORDER BY name ASC`
 
 	var subjects []Subject
 	err := db.Select(&subjects, query, userID)

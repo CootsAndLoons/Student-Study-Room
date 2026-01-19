@@ -1,31 +1,47 @@
 {{define "studyroom"}}
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Study Room - {{.SubjectName}}</title>
-    <link rel="stylesheet" href="/static/css/style.css">
-    <link rel="stylesheet" href="/static/css/button.css">
-    <link rel="stylesheet" href="/static/css/topbar.css">
-    <link rel="stylesheet" href="/static/css/settings.css">
-    <link rel="stylesheet" href="/static/css/studyroom.css">
+    <link rel="stylesheet" href="/static/css/style.css" />
+    <link rel="stylesheet" href="/static/css/button.css" />
+    <link rel="stylesheet" href="/static/css/topbar.css" />
+    <link rel="stylesheet" href="/static/css/settings.css" />
+    <link rel="stylesheet" href="/static/css/studyroom.css" />
   </head>
   <body>
-    <canvas id="myCanvas" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none;"></canvas>
+    <canvas
+      id="myCanvas"
+      style="
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        pointer-events: none;
+      "
+    ></canvas>
 
-    <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <svg xmlns="http://www.w3.org/2000/svg" style="display: none">
       <defs>
         <filter id="goo">
-          <feGaussianBlur in="SourceGraphic" result="blur" stdDeviation="10"/>
-          <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 21 -7" result="goo"/>
-          <feBlend in2="goo" in="SourceGraphic" result="mix"/>
+          <feGaussianBlur in="SourceGraphic" result="blur" stdDeviation="10" />
+          <feColorMatrix
+            in="blur"
+            mode="matrix"
+            values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 21 -7"
+            result="goo"
+          />
+          <feBlend in2="goo" in="SourceGraphic" result="mix" />
         </filter>
         <filter id="glow">
-          <feGaussianBlur stdDeviation="10" result="coloredBlur"/>
+          <feGaussianBlur stdDeviation="10" result="coloredBlur" />
           <feMerge>
-            <feMergeNode in="coloredBlur"/>
-            <feMergeNode in="SourceGraphic"/>
+            <feMergeNode in="coloredBlur" />
+            <feMergeNode in="SourceGraphic" />
           </feMerge>
         </filter>
       </defs>
@@ -33,17 +49,30 @@
     <div class="frame">
       <header class="topbar">
         <div class="nav-left">
-          <a href="/" class="logo-box" style="display: flex; align-items: center; gap: 15px; text-decoration: none;">
-            <img src="/static/images/logo2.svg" alt="Study Buddy Logo" style="height: 50px; width: 50px">
+          <a
+            href="/"
+            class="logo-box"
+            style="
+              display: flex;
+              align-items: center;
+              gap: 15px;
+              text-decoration: none;
+            "
+          >
+            <img
+              src="/static/images/logo2.svg"
+              alt="Study Buddy Logo"
+              style="height: 50px; width: 50px"
+            />
             <span class="logo-name">Study Buddy</span>
           </a>
-          <span id="connectionStatus">Connecting...</span>
         </div>
         <div></div>
         <div class="nav-right">
           <nav>
             <a href="/app">Home</a>
             <a href="/insights">Insights</a>
+            <a href="/leaderboard">Leaderboard</a>
             <a href="/settings">Settings</a>
             <a href="/logout" class="blob-btn">
               Logout
@@ -69,8 +98,30 @@
             <h2>Focusing</h2>
             <div id="myTimer">0:00:00</div>
             <div>
-              <button id="resumeBtn" style="display: none">Resume</button>
               <button id="pauseBtn">Pause</button>
+            </div>
+          </div>
+
+          <!-- My Stats Section - OUTSIDE of usersList -->
+          <div class="my-stats-section">
+            <h3>My Stats Today</h3>
+            <div class="stats-grid">
+              <div class="stat-item">
+                <div class="stat-label">Total Time</div>
+                <div class="stat-value" id="dailyTotal">--:--:--</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-label">Max Streak</div>
+                <div class="stat-value" id="maxStreak">--:--:--</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-label">First Start</div>
+                <div class="stat-value" id="firstStart">--:--</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-label">Last End</div>
+                <div class="stat-value" id="lastEnd">--:--</div>
+              </div>
             </div>
           </div>
 
@@ -80,170 +131,6 @@
 
             <div id="usersList">
               <p>No one is studying yet.</p>
-              <!-- Example Users -->
-              <div class="user-card" data-user-id="example1">
-                <div class="user-card-header">
-                  <img src="/static/images/cat1.jpeg" alt="Sarah Chen" class="user-avatar" />
-                  <div class="user-info">
-                    <div class="user-name">Sarah Chen</div>
-                    <div class="user-timer" data-timer="example1">1:23:45</div>
-                  </div>
-                  <button class="stats-toggle-btn" onclick="toggleUserStats('example1')">
-                    Stats
-                  </button>
-                </div>
-                <div class="user-stats" id="stats-example1" style="display: none;">
-                  <div class="stats-grid">
-                    <div class="stat-item">
-                      <div class="stat-label">Total Today</div>
-                      <div class="stat-value" id="total-example1">2:15:30</div>
-                    </div>
-                    <div class="stat-item">
-                      <div class="stat-label">Max Streak</div>
-                      <div class="stat-value" id="streak-example1">0:45:20</div>
-                    </div>
-                    <div class="stat-item">
-                      <div class="stat-label">Started</div>
-                      <div class="stat-value" id="start-example1">09:30</div>
-                    </div>
-                    <div class="stat-item">
-                      <div class="stat-label">Last End</div>
-                      <div class="stat-value" id="end-example1">11:45</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              
-              <div class="user-card" data-user-id="example2">
-                <div class="user-card-header">
-                  <img src="/static/images/cat2.jpeg" alt="Marcus Johnson" class="user-avatar" />
-                  <div class="user-info">
-                    <div class="user-name">Marcus Johnson</div>
-                    <div class="user-timer" data-timer="example2">0:47:12</div>
-                  </div>
-                  <button class="stats-toggle-btn" onclick="toggleUserStats('example2')">
-                    Stats
-                  </button>
-                </div>
-                <div class="user-stats" id="stats-example2" style="display: none;">
-                  <div class="stats-grid">
-                    <div class="stat-item">
-                      <div class="stat-label">Total Today</div>
-                      <div class="stat-value" id="total-example2">3:22:15</div>
-                    </div>
-                    <div class="stat-item">
-                      <div class="stat-label">Max Streak</div>
-                      <div class="stat-value" id="streak-example2">1:15:40</div>
-                    </div>
-                    <div class="stat-item">
-                      <div class="stat-label">Started</div>
-                      <div class="stat-value" id="start-example2">08:15</div>
-                    </div>
-                    <div class="stat-item">
-                      <div class="stat-label">Last End</div>
-                      <div class="stat-value" id="end-example2">12:30</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              
-              <div class="user-card" data-user-id="example3">
-                <div class="user-card-header">
-                  <img src="/static/images/cat3.jpeg" alt="Emma Rodriguez" class="user-avatar" />
-                  <div class="user-info">
-                    <div class="user-name">Emma Rodriguez</div>
-                    <div class="user-timer" data-timer="example3">2:18:33</div>
-                  </div>
-                  <button class="stats-toggle-btn" onclick="toggleUserStats('example3')">
-                    Stats
-                  </button>
-                </div>
-                <div class="user-stats" id="stats-example3" style="display: none;">
-                  <div class="stats-grid">
-                    <div class="stat-item">
-                      <div class="stat-label">Total Today</div>
-                      <div class="stat-value" id="total-example3">4:05:45</div>
-                    </div>
-                    <div class="stat-item">
-                      <div class="stat-label">Max Streak</div>
-                      <div class="stat-value" id="streak-example3">1:30:25</div>
-                    </div>
-                    <div class="stat-item">
-                      <div class="stat-label">Started</div>
-                      <div class="stat-value" id="start-example3">07:45</div>
-                    </div>
-                    <div class="stat-item">
-                      <div class="stat-label">Last End</div>
-                      <div class="stat-value" id="end-example3">13:20</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              
-              <div class="user-card" data-user-id="example4">
-                <div class="user-card-header">
-                  <img src="/static/images/cat4.jpeg" alt="David Kim" class="user-avatar" />
-                  <div class="user-info">
-                    <div class="user-name">David Kim</div>
-                    <div class="user-timer" data-timer="example4">0:32:08</div>
-                  </div>
-                  <button class="stats-toggle-btn" onclick="toggleUserStats('example4')">
-                    Stats
-                  </button>
-                </div>
-                <div class="user-stats" id="stats-example4" style="display: none;">
-                  <div class="stats-grid">
-                    <div class="stat-item">
-                      <div class="stat-label">Total Today</div>
-                      <div class="stat-value" id="total-example4">1:45:20</div>
-                    </div>
-                    <div class="stat-item">
-                      <div class="stat-label">Max Streak</div>
-                      <div class="stat-value" id="streak-example4">0:55:10</div>
-                    </div>
-                    <div class="stat-item">
-                      <div class="stat-label">Started</div>
-                      <div class="stat-value" id="start-example4">10:20</div>
-                    </div>
-                    <div class="stat-item">
-                      <div class="stat-label">Last End</div>
-                      <div class="stat-value" id="end-example4">11:15</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              
-              <div class="user-card" data-user-id="example5">
-                <div class="user-card-header">
-                  <img src="/static/images/cat5.jpeg" alt="Olivia Patel" class="user-avatar" />
-                  <div class="user-info">
-                    <div class="user-name">Olivia Patel</div>
-                    <div class="user-timer" data-timer="example5">1:56:27</div>
-                  </div>
-                  <button class="stats-toggle-btn" onclick="toggleUserStats('example5')">
-                    Stats
-                  </button>
-                </div>
-                <div class="user-stats" id="stats-example5" style="display: none;">
-                  <div class="stats-grid">
-                    <div class="stat-item">
-                      <div class="stat-label">Total Today</div>
-                      <div class="stat-value" id="total-example5">2:48:35</div>
-                    </div>
-                    <div class="stat-item">
-                      <div class="stat-label">Max Streak</div>
-                      <div class="stat-value" id="streak-example5">1:10:15</div>
-                    </div>
-                    <div class="stat-item">
-                      <div class="stat-label">Started</div>
-                      <div class="stat-value" id="start-example5">09:00</div>
-                    </div>
-                    <div class="stat-item">
-                      <div class="stat-label">Last End</div>
-                      <div class="stat-value" id="end-example5">12:05</div>
-                    </div>
-                  </div>
-                </div>
             </div>
           </div>
         </div>
@@ -252,6 +139,7 @@
 
     <script>
       const COURSE_NAME = "{{.Course}}";
+      const USER_ID = "{{.UserID}}";
     </script>
     <script src="/static/js/particles.js"></script>
     <script src="/static/js/studyroom.js"></script>

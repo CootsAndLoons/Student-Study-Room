@@ -1,6 +1,6 @@
 {{define "settings"}}
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -94,6 +94,7 @@
           <nav>
             <a href="/app">Home</a>
             <a href="/insights">Insights</a>
+            <a href="/leaderboard">Leaderboard</a>
             <a href="/logout" class="blob-btn">
               Logout
               <span class="blob-btn__inner">
@@ -112,23 +113,29 @@
       <main class="main">
         <div class="settings-container">
           <h1>Settings</h1>
-
           <div class="settings-section">
             <div class="section-title">Profile Picture</div>
             <div class="info-row">
               <div class="current-profile-pic" id="currentProfilePic">
+                {{if .ProfilePicBase64}}
+                <img
+                  src="data:image/jpeg;base64,{{.ProfilePicBase64}}"
+                  alt="Profile Picture"
+                  id="currentProfilePicImg"
+                />
+                {{else}}
                 <img
                   src="/static/images/cat1.jpeg"
                   alt="Profile Picture"
                   id="currentProfilePicImg"
                 />
+                {{end}}
               </div>
               <button class="button-39 small" onclick="openPicModal()">
                 Change
               </button>
             </div>
           </div>
-
           <div class="divider"></div>
 
           <div class="settings-section">
@@ -136,7 +143,7 @@
             <div class="info-row">
               <div class="info-content">
                 <div class="info-label">Name</div>
-                <div class="info-value" id="usernameValue">{{.Name}}</div>
+                <div class="info-value" id="usernameValue">{{.User.Name}}</div>
               </div>
               <button class="button-39 small" onclick="openUsernameModal()">
                 Edit
@@ -145,7 +152,7 @@
             <div class="info-row">
               <div class="info-content">
                 <div class="info-label">Email</div>
-                <div class="info-value" id="emailValue">{{.Email}}</div>
+                <div class="info-value" id="emailValue">{{.User.Email}}</div>
               </div>
               <button class="button-39 small" onclick="openEmailModal()">
                 Edit
@@ -171,9 +178,9 @@
                 <div class="info-label">Enable Leaderboard</div>
                 <div class="info-value">Show weekly study leaderboard</div>
               </div>
-              <!-- From Uiverse.io by ErzenXz --> 
+              <!-- From Uiverse.io by ErzenXz -->
               <label class="toggle-switch">
-                <input type="checkbox">
+                <input type="checkbox" />
                 <div class="toggle-switch-background">
                   <div class="toggle-switch-handle"></div>
                 </div>

@@ -12,7 +12,7 @@ func (hf *HandlerFactory) ShowStudyRoomHandler(w http.ResponseWriter, r *http.Re
 
 	courseName := r.PathValue("course")
 	if courseName == "" {
-		http.Error(w, "Course name is required", http.StatusBadRequest)
+		http.Error(w, "Course is required", http.StatusBadRequest)
 		return
 	}
 
