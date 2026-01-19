@@ -104,7 +104,6 @@ func handleSubscription(hf *HandlerFactory, w http.ResponseWriter, r *http.Reque
 	hf.Hub.addSubscriber(sub)
 	defer func() {
 		hf.Hub.removeSubscriber(sub)
-
 	}()
 
 	courseName := r.PathValue("course")
@@ -116,6 +115,7 @@ func handleSubscription(hf *HandlerFactory, w http.ResponseWriter, r *http.Reque
 		hf.Hub.logf("Error fetching stats for user %s: %v", sub.user.Name, err)
 	}
 
+	// Send user list to the new subscriber
 	userList := hf.Hub.getUserList()
 	msg := WebSocketMessage{
 		Type: MessageTypeUserList,
@@ -124,40 +124,44 @@ func handleSubscription(hf *HandlerFactory, w http.ResponseWriter, r *http.Reque
 	if err := hf.Hub.sendToSubscriber(sub, msg); err != nil {
 		hf.Hub.logf("Error sending user list: %v", err)
 	}
+
+	// Extract user IDs from the user list (all users in this course room)
+	userIDs := make([]int, 0, len(userList))
 	for _, userInfo := range userList {
-		if userInfo.UserID == uint(sub.user.ID) {
+		userIDs = append(userIDs, int(userInfo.UserID))
+	}
+
+	// Fetch all active sessions for users in this course room
+	activeSessions, err := models.GetActiveSessionsForUsers(hf.DB, userIDs)
+	if err != nil {
+		hf.Hub.logf("Error fetching active sessions: %v", err)
+	}
+
+	fmt.Println("------------IMPORTANT----------")
+	fmt.Println(activeSessions)
+	fmt.Println("-------------------------------")
+
+	// Send each active session to the new subscriber
+	for _, s := range activeSessions {
+		// Do not replay own session
+		if s.UserID == sub.user.ID {
 			continue
 		}
 
-		activeSessions, err := models.GetActiveSessionsForSubject(hf.DB, sub.SubjectID)
+		startTime, err := time.Parse(time.RFC3339, s.StartTime)
 		if err != nil {
-			hf.Hub.logf("Error fetching active sessions: %v", err)
+			continue
 		}
-		fmt.Println("------------IMPORTANT----------")
-		fmt.Println(activeSessions)
-		fmt.Println("-------------------------------")
 
-		for _, s := range activeSessions {
-			// Do not replay own session
-			if s.UserID == sub.user.ID {
-				continue
-			}
-
-			startTime, err := time.Parse(time.RFC3339, s.StartTime)
-			if err != nil {
-				continue
-			}
-
-			msg := WebSocketMessage{
-				Type: MessageTypeUserStarted,
-				Data: UserStartedData{
-					UserID:      uint(s.UserID),
-					StartedAtMs: startTime.UnixMilli(),
-				},
-			}
-
-			hf.Hub.sendToSubscriber(sub, msg)
+		msg := WebSocketMessage{
+			Type: MessageTypeUserStarted,
+			Data: UserStartedData{
+				UserID:      uint(s.UserID),
+				StartedAtMs: startTime.UnixMilli(),
+			},
 		}
+
+		hf.Hub.sendToSubscriber(sub, msg)
 	}
 
 	// Send initial daily stats

@@ -218,3 +218,25 @@ func GetActiveSessionsForSubject(db *sqlx.DB, subjectID int) ([]StudySession, er
     `, subjectID)
 	return sessions, err
 }
+
+func GetActiveSessionsForUsers(db *sqlx.DB, userIDs []int) ([]StudySession, error) {
+	if len(userIDs) == 0 {
+		return []StudySession{}, nil
+	}
+
+	query, args, err := sqlx.In(`
+        SELECT *
+        FROM study_sessions
+        WHERE user_id IN (?)
+          AND end_time IS NULL
+    `, userIDs)
+
+	if err != nil {
+		return nil, err
+	}
+
+	var sessions []StudySession
+	query = db.Rebind(query)
+	err = db.Select(&sessions, query, args...)
+	return sessions, err
+}
