@@ -43,7 +43,7 @@ body {
 }
 
 .total-time-display {
-  font-size: 4rem;
+  font-size: clamp(2.5rem, 8vw, 4rem);
   line-height: 1;
   font-weight: 600;
   letter-spacing: 0.05em;

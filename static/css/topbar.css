@@ -142,18 +142,29 @@ nav a:hover {
 }
 
 @media (max-width: 900px) {
+    .topbar {
+        display: flex;
+        flex-direction: column;
+        height: auto;
+        gap: 10px;
+        padding-bottom: 10px;
+        position: relative;
+    }
+
     .nav-left, .nav-right {
+        width: 100%; /* Full width for stacked items */
+        justify-content: center; /* Center content */
         padding: 0 15px;
         gap: 15px;
         height: 60px;
     }
 
     .nav-center {
-        height: 60px;
+        display: none; /* Hide date on mobile to save space */
     }
 
     .time-summary {
-        padding: 4px 10px;
+        display: none;
     }
     
     .logo-name {
@@ -162,11 +173,21 @@ nav a:hover {
 
     .nav-right .blob-btn {
         padding: 10px 20px;
-        font-size: 1rem;
+        font-size: 0.9rem;
+        margin-bottom: 0;
     }
     
     img[alt="Study Buddy Logo"] {
         height: 35px !important;
         width: 35px !important;
+    }
+
+    nav {
+        gap: 15px;
+    }
+
+    nav a {
+        padding: 5px 10px;
+        font-size: 0.9rem;
     }
 }

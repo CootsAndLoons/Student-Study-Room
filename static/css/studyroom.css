@@ -366,3 +366,40 @@ body {
     width: 100%;
     padding: 20px;
 }
+
+@media (max-width: 768px) {
+  .settings-container {
+    padding: 20px;
+    margin: 10px auto;
+    border-width: 2px;
+  }
+
+  .my-timer-section {
+    padding: 20px;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 5vw, 3rem);
+    margin-bottom: 20px;
+  }
+
+  #myTimer {
+    font-size: clamp(3rem, 12vw, 4rem);
+    margin-bottom: 20px;
+  }
+
+  .users-section {
+    padding: 20px;
+  }
+
+  button {
+    padding: 10px 20px;
+    font-size: 14px;
+    margin: 5px;
+  }
+  
+  .frame {
+      border-width: 3px;
+      padding: 8px;
+  }
+}
