@@ -3,6 +3,7 @@ const showBtn = document.getElementById("showDialog");
 const cancelBtn = document.getElementById("cancelBtn");
 const form = document.getElementById("subjectForm");
 const subjectsList = document.getElementById("subjectsList");
+const totalStudyTimeEl = document.getElementById("total-study-time");
 
 showBtn.addEventListener("click", () => {
   dialog.showModal();
@@ -73,5 +74,51 @@ form.addEventListener("submit", async (e) => {
     console.log(`Network error: ${error.message}`);
   }
 });
+
+// ===== NEW: Load and display today's study times =====
+async function loadTodayStats() {
+  try {
+    const response = await fetch("/app/stats");
+    if (!response.ok) {
+      console.error("Failed to load stats");
+      return;
+    }
+
+    const data = await response.json();
+
+    // Update total study time
+    totalStudyTimeEl.textContent = formatTime(data.totalSeconds);
+
+    // Update each subject's time
+    data.subjectStats.forEach((stat) => {
+      const subjectTimeEl = document.querySelector(
+        `.subject-time[data-subject-id="${stat.subjectId}"]`,
+      );
+      if (subjectTimeEl) {
+        subjectTimeEl.textContent = formatTime(stat.seconds);
+      }
+    });
+  } catch (error) {
+    console.error("Error loading stats:", error);
+  }
+}
+
+// Format seconds to HH:MM:SS
+function formatTime(seconds) {
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = seconds % 60;
+  return `${pad(h)}:${pad(m)}:${pad(s)}`;
+}
+
+function pad(n) {
+  return String(n).padStart(2, "0");
+}
+
+// Load stats on page load
+loadTodayStats();
+
+// Optionally: Refresh stats every 30 seconds
+setInterval(loadTodayStats, 30000);
 
 export { dialog, showBtn, cancelBtn, form, subjectsList };

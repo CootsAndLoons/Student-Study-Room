@@ -195,7 +195,6 @@ type TestDataRequest struct {
 }
 
 func (hf *HandlerFactory) AddTestDataHandler(w http.ResponseWriter, r *http.Request) {
-	//user := customContext.GetUserContext(r.Context())
 
 	var req TestDataRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
@@ -214,15 +213,7 @@ func (hf *HandlerFactory) AddTestDataHandler(w http.ResponseWriter, r *http.Requ
 		http.Error(w, "Hours must be between 0.1 and 12", http.StatusBadRequest)
 		return
 	}
-	/*
-		// Insert test data
-		err = models.InsertTestStudyData(hf.DB, user.ID, req.SubjectID, req.Date, req.Hours)
-		if err != nil {
-			hf.Logger.Error("Error inserting test data", err)
-			http.Error(w, "Failed to insert test data", http.StatusInternalServerError)
-			return
-		}
-	*/
+
 	w.WriteHeader(http.StatusOK)
 	w.Write([]byte("Test data inserted successfully"))
 }
