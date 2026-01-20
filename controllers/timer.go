@@ -45,10 +45,10 @@ type UserInfo struct {
 	ProfilePicture string `json:"profilePicture,omitempty"`
 }
 
-// NEW: Simplified timer sync - just send timestamp when they started
 type UserStartedData struct {
-	UserID      uint  `json:"userId"`
-	StartedAtMs int64 `json:"startedAtMs"` // Unix timestamp in milliseconds
+	UserID                  uint  `json:"userId"`
+	StartedAtMs             int64 `json:"startedAtMs"`
+	AccumulatedTotalSeconds int   `json:"accumulatedTotalSeconds"`
 }
 
 type UserStoppedData struct {
@@ -109,13 +109,11 @@ func handleSubscription(hf *HandlerFactory, w http.ResponseWriter, r *http.Reque
 	courseName := r.PathValue("course")
 	hf.Hub.logf("User %s (ID: %d) joined course: %s", sub.user.Name, sub.user.ID, courseName)
 
-	// Fetch today's stats
 	stats, isActive, activeSession, err := models.GetTodayStats(hf.DB, sub.user.ID, subjectID)
 	if err != nil {
 		hf.Hub.logf("Error fetching stats for user %s: %v", sub.user.Name, err)
 	}
 
-	// Send user list to the new subscriber
 	userList := hf.Hub.getUserList()
 	msg := WebSocketMessage{
 		Type: MessageTypeUserList,
@@ -137,10 +135,6 @@ func handleSubscription(hf *HandlerFactory, w http.ResponseWriter, r *http.Reque
 		hf.Hub.logf("Error fetching active sessions: %v", err)
 	}
 
-	fmt.Println("------------IMPORTANT----------")
-	fmt.Println(activeSessions)
-	fmt.Println("-------------------------------")
-
 	// Send each active session to the new subscriber
 	for _, s := range activeSessions {
 		// Do not replay own session
@@ -153,11 +147,18 @@ func handleSubscription(hf *HandlerFactory, w http.ResponseWriter, r *http.Reque
 			continue
 		}
 
+		totalSeconds, err := models.GetTodayTotalStats(hf.DB, s.UserID)
+		if err != nil {
+			hf.Hub.logf("Error fetching total stats for user %d: %v", s.UserID, err)
+			totalSeconds = 0
+		}
+
 		msg := WebSocketMessage{
 			Type: MessageTypeUserStarted,
 			Data: UserStartedData{
-				UserID:      uint(s.UserID),
-				StartedAtMs: startTime.UnixMilli(),
+				UserID:                  uint(s.UserID),
+				StartedAtMs:             startTime.UnixMilli(),
+				AccumulatedTotalSeconds: totalSeconds,
 			},
 		}
 
@@ -170,11 +171,19 @@ func handleSubscription(hf *HandlerFactory, w http.ResponseWriter, r *http.Reque
 	// If user has an active session, broadcast that they're studying
 	if isActive && activeSession != nil {
 		startTime, _ := time.Parse(time.RFC3339, activeSession.StartTime)
+
+		totalSeconds, err := models.GetTodayTotalStats(hf.DB, sub.user.ID)
+		if err != nil {
+			hf.Hub.logf("Error fetching total stats: %v", err)
+			totalSeconds = 0
+		}
+
 		startMsg := WebSocketMessage{
 			Type: MessageTypeUserStarted,
 			Data: UserStartedData{
-				UserID:      uint(sub.user.ID),
-				StartedAtMs: startTime.UnixMilli(),
+				UserID:                  uint(sub.user.ID),
+				StartedAtMs:             startTime.UnixMilli(),
+				AccumulatedTotalSeconds: totalSeconds,
 			},
 		}
 		// Send to everyone (including self) so they know this user is studying
@@ -237,8 +246,29 @@ func handleSubscription(hf *HandlerFactory, w http.ResponseWriter, r *http.Reque
 }
 
 func handleStartTimer(hf *HandlerFactory, sub *subscriber) {
+	// Check if user already has an active session for this subject
+	_, isActive, existingSession, err := models.GetTodayStats(hf.DB, sub.user.ID, sub.SubjectID)
 
-	// Start DB session
+	// If already active, just broadcast the existing session
+	if isActive && existingSession != nil {
+		hf.Hub.logf("User %s already has active session for subject %d", sub.user.Name, sub.SubjectID)
+
+		startTime, _ := time.Parse(time.RFC3339, existingSession.StartTime)
+		totalSeconds, _ := models.GetTodayTotalStats(hf.DB, sub.user.ID)
+
+		startMsg := WebSocketMessage{
+			Type: MessageTypeUserStarted,
+			Data: UserStartedData{
+				UserID:                  uint(sub.user.ID),
+				StartedAtMs:             startTime.UnixMilli(),
+				AccumulatedTotalSeconds: totalSeconds,
+			},
+		}
+		hf.Hub.sendToSubscriber(sub, startMsg)
+		return
+	}
+
+	// Start new session
 	session, err := models.StartSession(hf.DB, sub.user.ID, sub.SubjectID)
 	if err != nil {
 		hf.Hub.logf("Error starting session for user %s: %v", sub.user.Name, err)
@@ -247,19 +277,24 @@ func handleStartTimer(hf *HandlerFactory, sub *subscriber) {
 
 	hf.Hub.logf("User %s STARTED timer for subject %d", sub.user.Name, sub.SubjectID)
 
-	// Parse start time
 	startTime, _ := time.Parse(time.RFC3339, session.StartTime)
+
+	totalSeconds, err := models.GetTodayTotalStats(hf.DB, sub.user.ID)
+	if err != nil {
+		hf.Hub.logf("Error fetching total stats: %v", err)
+		totalSeconds = 0
+	}
 
 	// Broadcast to everyone that this user started studying
 	startMsg := WebSocketMessage{
 		Type: MessageTypeUserStarted,
 		Data: UserStartedData{
-			UserID:      uint(sub.user.ID),
-			StartedAtMs: startTime.UnixMilli(),
+			UserID:                  uint(sub.user.ID),
+			StartedAtMs:             startTime.UnixMilli(),
+			AccumulatedTotalSeconds: totalSeconds,
 		},
 	}
 	hf.Hub.broadcast(startMsg, nil)
-	hf.Hub.sendToSubscriber(sub, startMsg)
 
 	// Send updated stats to user
 	stats, isActive, _, _ := models.GetTodayStats(hf.DB, sub.user.ID, sub.SubjectID)

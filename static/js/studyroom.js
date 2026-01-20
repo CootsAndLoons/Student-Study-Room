@@ -1,12 +1,10 @@
-// Study Room WebSocket Client - SIMPLIFIED
+// Study Room WebSocket Client - COMPLETE FIX
 (() => {
   let ws = null;
   let myUserId = null;
-  let timerStartedAt = null; // When did I start studying (locally)
-  let accumulatedSeconds = 0; // Total seconds studied today (from server)
-  let otherUsersTimers = {}; // userId -> { startedAtMs, element }
+  let timerStartedAt = null; // When did I start studying (from SERVER timestamp)
+  let otherUsersTimers = {}; // { startedAtMs, accumulatedSeconds, element }
 
-  // DOM elements
   const myTimerEl = document.getElementById("myTimer");
   const pauseBtn = document.getElementById("pauseBtn");
   const usersListEl = document.getElementById("usersList");
@@ -23,8 +21,9 @@
     ws.addEventListener("open", () => {
       console.log(`WebSocket connected with subjectID: ${subjectId}`);
 
+      // Always send start_timer - backend handles existing sessions
       if (subjectId) {
-        startStudying(subjectId); // ✅ NOW safe
+        startStudying(subjectId);
       }
     });
 
@@ -44,6 +43,8 @@
 
   // ===== Message Handlers =====
   function handleMessage(msg) {
+    console.log("Received message:", msg.type, msg.data);
+
     switch (msg.type) {
       case "user_list":
         if (msg.data?.length > 0) {
@@ -61,10 +62,30 @@
         break;
 
       case "user_started":
-        trackOtherUserTimer(msg.data.userId, msg.data.startedAtMs);
+        if (msg.data.userId === myUserId) {
+          // This is MY timer - set from server timestamp
+          timerStartedAt = msg.data.startedAtMs;
+          console.log(
+            "✅ My timer started at:",
+            new Date(timerStartedAt),
+            "Timestamp:",
+            timerStartedAt,
+          );
+        }
+
+        // ALWAYS track in user list (including myself)
+        trackOtherUserTimer(
+          msg.data.userId,
+          msg.data.startedAtMs,
+          msg.data.accumulatedTotalSeconds,
+        );
         break;
 
       case "user_stopped":
+        if (msg.data.userId === myUserId) {
+          timerStartedAt = null;
+          console.log("❌ My timer stopped");
+        }
         stopTrackingUser(msg.data.userId);
         break;
 
@@ -75,14 +96,8 @@
   }
 
   function updateStats(data) {
-    // Update stats display for any user
     const userId = data.userId;
     updateStatsElements(userId, data);
-
-    // If it's MY stats, also update accumulated time
-    if (userId === myUserId) {
-      accumulatedSeconds = parseTimeToSeconds(data.totalTime);
-    }
   }
 
   function updateStatsElements(userId, data) {
@@ -109,50 +124,59 @@
     }
   }
 
-  // ===== Timer Logic (MUCH SIMPLER) =====
+  // ===== Timer Logic =====
   function startStudying(subjectId) {
-    // Tell server we're starting
+    console.log("📤 Sending start_timer for subject:", subjectId);
     ws?.send(
       JSON.stringify({
         type: "start_timer",
         data: { subjectId: subjectId || 0 },
       }),
     );
-    console.log("timer started");
-
-    // Start local timer
-    timerStartedAt = Date.now();
   }
 
   function stopStudying() {
-    // Tell server we're stopping
     ws?.send(
       JSON.stringify({
         type: "stop_timer",
         data: {},
       }),
     );
-
-    // Redirect back to app
     window.location.href = "/app";
   }
 
-  // ===== Global Timer Update (Every Second) =====
+  // ===== Timer Update Loop =====
   setInterval(() => {
     const now = Date.now();
 
-    // Update MY timer
+    // MY TIMER - Current session only
     if (timerStartedAt) {
-      const currentSessionSeconds = Math.floor((now - timerStartedAt) / 1000);
-      const totalSeconds = accumulatedSeconds + currentSessionSeconds;
-      myTimerEl.textContent = formatTime(totalSeconds);
+      const elapsed = Math.floor((now - timerStartedAt) / 1000);
+      myTimerEl.textContent = formatTime(elapsed);
+
+      // Debug log every 5 seconds
+      if (elapsed % 5 === 0 && elapsed > 0) {
+        console.log("⏱️ My big timer:", elapsed, "seconds");
+      }
+    } else {
+      myTimerEl.textContent = "00:00:00";
     }
 
-    // Update OTHER users' timers
+    // USER LIST TIMERS - Total time across all subjects (including self)
     for (const userId in otherUsersTimers) {
-      const { startedAtMs, element } = otherUsersTimers[userId];
-      const elapsed = Math.floor((now - startedAtMs) / 1000);
-      element.textContent = formatTime(elapsed);
+      const { startedAtMs, accumulatedSeconds, element } =
+        otherUsersTimers[userId];
+      const currentSession = Math.floor((now - startedAtMs) / 1000);
+      const total = accumulatedSeconds + currentSession;
+      element.textContent = formatTime(total);
+
+      // Debug log every 5 seconds
+      if (currentSession % 5 === 0 && currentSession > 0) {
+        const isSelf = parseInt(userId) === myUserId ? "(SELF)" : "";
+        console.log(
+          `👤 User ${userId} ${isSelf} card timer: ${total}s (${accumulatedSeconds}s accumulated + ${currentSession}s current)`,
+        );
+      }
     }
   }, 1000);
 
@@ -226,10 +250,20 @@
   }
 
   // ===== Other Users' Timer Tracking =====
-  function trackOtherUserTimer(userId, startedAtMs) {
+  function trackOtherUserTimer(userId, startedAtMs, accumulatedSeconds) {
+    const isSelf = userId === myUserId ? "(SELF)" : "";
+    console.log(
+      `👥 Tracking user ${userId} ${isSelf}: started=${new Date(startedAtMs)}, accumulated=${accumulatedSeconds}s`,
+    );
     const element = document.getElementById(`timer-${userId}`);
     if (element) {
-      otherUsersTimers[userId] = { startedAtMs, element };
+      otherUsersTimers[userId] = {
+        startedAtMs,
+        accumulatedSeconds: accumulatedSeconds || 0,
+        element,
+      };
+    } else {
+      console.warn(`⚠️ Timer element not found for user ${userId}`);
     }
   }
 
@@ -250,7 +284,6 @@
       statsDiv.style.display = "block";
       btn.textContent = "Hide Stats";
 
-      // Request stats from server
       ws?.send(
         JSON.stringify({
           type: "request_user_stats",

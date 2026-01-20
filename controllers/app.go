@@ -57,3 +57,50 @@ func (hf *HandlerFactory) AddSubject(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(*subject)
 
 }
+
+// Add this to your controllers package
+func (hf *HandlerFactory) GetTodayStatsHandler(w http.ResponseWriter, r *http.Request) {
+	user := customContext.GetUserContext(r.Context())
+
+	// Get all subjects for the user
+	subjects, err := models.GetUserSubjects(hf.DB, user.ID)
+	if err != nil {
+		http.Error(w, "Failed to get subjects", http.StatusInternalServerError)
+		return
+	}
+
+	// Get stats for each subject
+	type SubjectStats struct {
+		SubjectID int `json:"subjectId"`
+		Seconds   int `json:"seconds"`
+	}
+
+	stats := make([]SubjectStats, 0)
+	totalSeconds := 0
+
+	for _, subject := range subjects {
+		dailyStats, _, _, err := models.GetTodayStats(hf.DB, user.ID, subject.ID)
+		if err != nil {
+			continue
+		}
+
+		if dailyStats != nil {
+			stats = append(stats, SubjectStats{
+				SubjectID: subject.ID,
+				Seconds:   dailyStats.TotalTimeSeconds,
+			})
+			totalSeconds += dailyStats.TotalTimeSeconds
+		}
+	}
+
+	response := struct {
+		SubjectStats []SubjectStats `json:"subjectStats"`
+		TotalSeconds int            `json:"totalSeconds"`
+	}{
+		SubjectStats: stats,
+		TotalSeconds: totalSeconds,
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(response)
+}

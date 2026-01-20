@@ -361,3 +361,13 @@ func GetActiveSessionsForUsers(db *sqlx.DB, userIDs []int) ([]StudySession, erro
 	err = db.Select(&sessions, query, args...)
 	return sessions, err
 }
+
+func GetTodayTotalStats(db *sqlx.DB, userID int) (int, error) {
+	var totalSeconds int
+	err := db.Get(&totalSeconds, `
+        SELECT COALESCE(SUM(total_time_seconds), 0)
+        FROM daily_study_stats
+        WHERE user_id = ? AND study_date = DATE('now')
+    `, userID)
+	return totalSeconds, err
+}
