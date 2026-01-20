@@ -45,10 +45,9 @@ type UserInfo struct {
 	ProfilePicture string `json:"profilePicture,omitempty"`
 }
 
-// NEW: Simplified timer sync - just send timestamp when they started
 type UserStartedData struct {
 	UserID      uint  `json:"userId"`
-	StartedAtMs int64 `json:"startedAtMs"` // Unix timestamp in milliseconds
+	StartedAtMs int64 `json:"startedAtMs"`
 }
 
 type UserStoppedData struct {

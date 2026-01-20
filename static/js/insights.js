@@ -1,3 +1,18 @@
+      // Format duration helper
+      function formatDuration(hours) {
+        if (!hours && hours !== 0) return '0s';
+        
+        const seconds = hours * 3600;
+        
+        if (seconds < 60) {
+          return Math.round(seconds) + 's';
+        } else if (seconds < 3600) {
+          return Math.round(seconds / 60) + 'm';
+        } else {
+          return hours.toFixed(1) + 'h';
+        }
+      }
+
       // Current selected period
       let currentPeriod = 'day';
       let studyChart = null;
@@ -359,14 +374,14 @@
         if (period === 'day') {
           
           // Update stat cards for day view
-          document.getElementById('totalHours').textContent = stats.totalHours.toFixed(1) + 'h';
+          document.getElementById('totalHours').textContent = formatDuration(stats.totalHours);
           document.querySelector('.stat-card:nth-child(1) .stat-label').textContent = 'Total Today';
           document.querySelector('.stat-card:nth-child(1) .stat-comparison').textContent = 'Today\'s session';
           
           // Show second stat card for day
           document.querySelector('.stat-card:nth-child(2)').style.display = 'none';
           
-          document.getElementById('avgDaily').textContent = stats.avgDailyHours.toFixed(1) + 'h';
+          document.getElementById('avgDaily').textContent = formatDuration(stats.avgDailyHours);
           document.querySelector('.stat-card:nth-child(3) .stat-label').textContent = 'Average';
           document.getElementById('avgComparison').textContent = 'Daily average';
           document.getElementById('avgComparison').className = 'stat-comparison neutral';
@@ -409,8 +424,8 @@
         document.querySelector('.stat-card:nth-child(4) .stat-label').textContent = 'Highest Streak';
         
         // Update with real data from API
-        document.getElementById('totalHours').textContent = stats.totalHours.toFixed(1) + 'h';
-        document.getElementById('avgDaily').textContent = stats.avgDailyHours.toFixed(1) + 'h';
+        document.getElementById('totalHours').textContent = formatDuration(stats.totalHours);
+        document.getElementById('avgDaily').textContent = formatDuration(stats.avgDailyHours);
         document.getElementById('currentStreak').textContent = stats.highestStreak;
         
         // Display daily average comparison
@@ -586,12 +601,12 @@
         // Update stat cards
         document.querySelector('.stat-card:nth-child(1) .stat-label').textContent = 'Total Hours';
         document.querySelector('.stat-card:nth-child(1) .stat-comparison').textContent = 'Selected period';
-        document.getElementById('totalHours').textContent = totalHours.toFixed(1) + 'h';
+        document.getElementById('totalHours').textContent = formatDuration(totalHours);
         
         document.querySelector('.stat-card:nth-child(2) .stat-label').textContent = 'Avg Per Day';
         document.getElementById('weekComparison').textContent = `${dayCount} days in period`;
         document.getElementById('weekComparison').className = 'stat-comparison neutral';
-        document.getElementById('thisWeek').textContent = avgPerDay.toFixed(2) + 'h';
+        document.getElementById('thisWeek').textContent = formatDuration(avgPerDay);
         
         document.querySelector('.stat-card:nth-child(3) .stat-label').textContent = 'Max Streak';
         document.getElementById('avgComparison').textContent = 'Consecutive study days';
@@ -858,7 +873,7 @@
           return;
         }
 
-        resultsTitle.textContent = `Total: ${formatTime(totalSeconds)}`;
+        resultsTitle.textContent = `Total: ${formatDuration(totalSeconds / 3600)}`;
 
         // Clear previous results
         subjectsGrid.innerHTML = '';
@@ -879,7 +894,7 @@
 
             card.innerHTML = `
               <div class="subject-card-name">${subject.subjectName}</div>
-              <div class="subject-card-time">${formatTime(subject.totalTime)}</div>
+              <div class="subject-card-time">${formatDuration(subject.totalTime / 3600)}</div>
               <div class="subject-card-label">${percentage}% of total time</div>
             `;
 
@@ -891,15 +906,7 @@
         updatePieChart(sortedSubjects.filter(s => s.totalTime > 0));
       }
 
-      function formatTime(seconds) {
-        const hours = Math.floor(seconds / 3600);
-        const minutes = Math.floor((seconds % 3600) / 60);
-        
-        if (hours > 0) {
-          return `${hours}h ${minutes}m`;
-        }
-        return `${minutes}m`;
-      }
+
 
       function updatePieChart(subjects) {
         const ctx = document.getElementById('subjectPieChart').getContext('2d');
@@ -926,7 +933,7 @@
           data: {
             labels: subjects.map(s => s.subjectName),
             datasets: [{
-              data: subjects.map(s => (s.totalTime / 3600).toFixed(2)), // Convert to hours
+              data: subjects.map(s => s.totalTime), // Use seconds for accurate proportions
               backgroundColor: colors,
               borderColor: borderColors,
               borderWidth: 2
@@ -949,10 +956,11 @@
                 callbacks: {
                   label: function(context) {
                     const label = context.label || '';
-                    const value = context.parsed;
+                    const seconds = context.parsed;
+                    const duration = formatDuration(seconds / 3600);
                     const total = context.dataset.data.reduce((a, b) => a + b, 0);
-                    const percentage = ((value / total) * 100).toFixed(1);
-                    return `${label}: ${value}h (${percentage}%)`;
+                    const percentage = ((seconds / total) * 100).toFixed(1);
+                    return `${label}: ${duration} (${percentage}%)`;
                   }
                 }
               }

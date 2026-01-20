@@ -4,9 +4,8 @@
   let myUserId = null;
   let timerStartedAt = null; // When did I start studying (locally)
   let accumulatedSeconds = 0; // Total seconds studied today (from server)
-  let otherUsersTimers = {}; // userId -> { startedAtMs, element }
+  let otherUsersTimers = {}; // { startedAtMs, element }
 
-  // DOM elements
   const myTimerEl = document.getElementById("myTimer");
   const pauseBtn = document.getElementById("pauseBtn");
   const usersListEl = document.getElementById("usersList");
@@ -24,7 +23,7 @@
       console.log(`WebSocket connected with subjectID: ${subjectId}`);
 
       if (subjectId) {
-        startStudying(subjectId); // ✅ NOW safe
+        startStudying(subjectId);
       }
     });
 
