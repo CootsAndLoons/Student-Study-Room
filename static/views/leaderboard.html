@@ -40,7 +40,7 @@
     />
     <style>
       body {
-        font-family: 'Fredoka', sans-serif;
+        font-family: "Fredoka", sans-serif;
       }
 
       .leaderboard-item {
@@ -74,9 +74,15 @@
         mix-blend-mode: multiply;
       }
 
-      .rank-1 { color: #FFD700; }
-      .rank-2 { color: #C0C0C0; }
-      .rank-3 { color: #CD7F32; }
+      .rank-1 {
+        color: #ffd700;
+      }
+      .rank-2 {
+        color: #c0c0c0;
+      }
+      .rank-3 {
+        color: #cd7f32;
+      }
 
       .leaderboard-profile {
         width: 60px;
@@ -100,7 +106,7 @@
       .leaderboard-time {
         font-size: 1.5em;
         font-weight: bold;
-        color: #4CAF50;
+        color: #4caf50;
         text-align: right;
       }
 
@@ -155,7 +161,7 @@
       <header class="topbar">
         <div class="nav-left">
           <a
-            href="/"
+            href="/app"
             class="logo-box"
             style="
               display: flex;
@@ -196,37 +202,53 @@
       <main class="main">
         <div class="settings-container">
           <h1>🏆 Weekly Study Leaderboard</h1>
-          
+
           <div class="week-info">
             <h2>{{.WeekStart}} - {{.WeekEnd}}</h2>
           </div>
 
           <div class="settings-section">
-            {{if .Leaderboard}}
-              {{range $index, $entry := .Leaderboard}}
-              <div class="leaderboard-item {{if eq $entry.UserID $.CurrentUserID}}current-user{{end}}">
-                <div class="leaderboard-rank {{if eq $index 0}}rank-1{{else if eq $index 1}}rank-2{{else if eq $index 2}}rank-3{{end}}">
-                  {{if eq $index 0}}<img src="/static/images/1place.png" alt="1st Place" class="medal-icon">{{else if eq $index 1}}<img src="/static/images/2place.png" alt="2nd Place" class="medal-icon">{{else if eq $index 2}}<img src="/static/images/3place.png" alt="3rd Place" class="medal-icon">{{else}}#{{add $index 1}}{{end}}
-                </div>
-                <img 
-                  src="{{if $entry.ProfilePicBase64}}data:image/jpeg;base64,{{$entry.ProfilePicBase64}}{{else}}/static/images/cat1.jpeg{{end}}" 
-                  alt="Profile" 
-                  class="leaderboard-profile"
-                />
-                <div class="leaderboard-info">
-                  <div class="leaderboard-name">
-                    {{$entry.Name}}{{if eq $entry.UserID $.CurrentUserID}} (You){{end}}
-                  </div>
-                </div>
-                <div class="leaderboard-time">
-                  {{$entry.FormattedTime}}
+            {{if .Leaderboard}} {{range $index, $entry := .Leaderboard}}
+            <div
+              class="leaderboard-item {{if eq $entry.UserID $.CurrentUserID}}current-user{{end}}"
+            >
+              <div
+                class="leaderboard-rank {{if eq $index 0}}rank-1{{else if eq $index 1}}rank-2{{else if eq $index 2}}rank-3{{end}}"
+              >
+                {{if eq $index 0}}<img
+                  src="/static/images/1place.png"
+                  alt="1st Place"
+                  class="medal-icon"
+                />{{else if eq $index 1}}<img
+                  src="/static/images/2place.png"
+                  alt="2nd Place"
+                  class="medal-icon"
+                />{{else if eq $index 2}}<img
+                  src="/static/images/3place.png"
+                  alt="3rd Place"
+                  class="medal-icon"
+                />{{else}}#{{add $index 1}}{{end}}
+              </div>
+              <img
+                src="{{if $entry.ProfilePicBase64}}data:image/jpeg;base64,{{$entry.ProfilePicBase64}}{{else}}/static/images/cat1.jpeg{{end}}"
+                alt="Profile"
+                class="leaderboard-profile"
+              />
+              <div class="leaderboard-info">
+                <div class="leaderboard-name">
+                  {{$entry.Name}}{{if eq $entry.UserID $.CurrentUserID}}
+                  (You){{end}}
                 </div>
               </div>
-              {{end}}
-            {{else}}
-              <div style="text-align: center; padding: 40px;">
-                <p style="font-size: 1.2em; opacity: 0.7;">No study data for this week yet. Start studying to get on the leaderboard!</p>
-              </div>
+              <div class="leaderboard-time">{{$entry.FormattedTime}}</div>
+            </div>
+            {{end}} {{else}}
+            <div style="text-align: center; padding: 40px">
+              <p style="font-size: 1.2em; opacity: 0.7">
+                No study data for this week yet. Start studying to get on the
+                leaderboard!
+              </p>
+            </div>
             {{end}}
           </div>
         </div>

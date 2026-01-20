@@ -1,5 +1,5 @@
 {{define "app"}}
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -77,7 +77,7 @@
       <header class="topbar">
         <div class="nav-left">
           <a
-            href="/"
+            href="/app"
             class="logo-box"
             style="
               display: flex;
@@ -96,7 +96,9 @@
         </div>
         <div class="nav-center">
           <div class="time-summary">
-            <span id="current-time" data-time class="time-summary-current">Thu, 1/15</span>
+            <span id="current-time" data-time class="time-summary-current"
+              >Thu, 1/15</span
+            >
           </div>
         </div>
         <div class="nav-right">
@@ -132,7 +134,9 @@
           <div class="subject-item" data-id="{{.ID}}">
             <div class="subject-item-header">
               <h3>{{.Name}}</h3>
-              <span class="subject-time" data-subject-id="{{.ID}}">00:00:00</span>
+              <span class="subject-time" data-subject-id="{{.ID}}"
+                >00:00:00</span
+              >
             </div>
           </div>
           {{end}} {{else}}

@@ -1,65 +1,113 @@
 {{define "insights"}}
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Insights - Student Study Room</title>
-    <link rel="stylesheet" href="/static/css/style.css">
-    <link rel="stylesheet" href="/static/css/button.css">
-    <link rel="stylesheet" href="/static/css/topbar.css">
-    <link rel="stylesheet" href="/static/css/settings.css">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="icon" type="image/png" href="/static/images/favicon/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="/static/images/favicon/favicon.svg" />
+    <link rel="stylesheet" href="/static/css/style.css" />
+    <link rel="stylesheet" href="/static/css/button.css" />
+    <link rel="stylesheet" href="/static/css/topbar.css" />
+    <link rel="stylesheet" href="/static/css/settings.css" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      href="/static/images/favicon/favicon-96x96.png"
+      sizes="96x96"
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="/static/images/favicon/favicon.svg"
+    />
     <link rel="shortcut icon" href="/static/images/favicon/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/static/images/favicon/apple-touch-icon.png" />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="/static/images/favicon/apple-touch-icon.png"
+    />
     <link rel="manifest" href="/static/images/favicon/site.webmanifest" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap"
+      rel="stylesheet"
+    />
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="stylesheet" href="/static/css/insights.css">
+    <link rel="stylesheet" href="/static/css/insights.css" />
   </head>
   <body>
-    <canvas id="myCanvas" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none;"></canvas>
-    <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <canvas
+      id="myCanvas"
+      style="
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        pointer-events: none;
+      "
+    ></canvas>
+    <svg xmlns="http://www.w3.org/2000/svg" style="display: none">
       <defs>
         <filter id="goo">
-          <feGaussianBlur in="SourceGraphic" result="blur" stdDeviation="10"/>
-          <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 21 -7" result="goo"/>
-          <feBlend in2="goo" in="SourceGraphic" result="mix"/>
+          <feGaussianBlur in="SourceGraphic" result="blur" stdDeviation="10" />
+          <feColorMatrix
+            in="blur"
+            mode="matrix"
+            values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 21 -7"
+            result="goo"
+          />
+          <feBlend in2="goo" in="SourceGraphic" result="mix" />
         </filter>
       </defs>
     </svg>
     <div class="frame">
-    <header class="topbar">
-      <div class="nav-left">
-        <a href="/" class="logo-box" style="display: flex; align-items: center; gap: 15px; text-decoration: none;">
-          <img src="/static/images/logo2.svg" alt="Study Buddy Logo" style="height: 50px; width: 50px;">
-          <span class="logo-name">Study Buddy</span>
-        </a>
-      </div>
-      <div></div>
-      <div class="nav-right">
-        <nav>
+      <header class="topbar">
+        <div class="nav-left">
+          <a
+            href="/app"
+            class="logo-box"
+            style="
+              display: flex;
+              align-items: center;
+              gap: 15px;
+              text-decoration: none;
+            "
+          >
+            <img
+              src="/static/images/logo2.svg"
+              alt="Study Buddy Logo"
+              style="height: 50px; width: 50px"
+            />
+            <span class="logo-name">Study Buddy</span>
+          </a>
+        </div>
+        <div></div>
+        <div class="nav-right">
+          <nav>
             <a href="/app">Home</a>
             <a href="/leaderboard">Leaderboard</a>
             <a href="/settings">Settings</a>
             <a href="/logout" class="blob-btn">
-                Logout
-                <span class="blob-btn__inner">
-                  <span class="blob-btn__blobs">
-                    <span class="blob-btn__blob"></span>
-                    <span class="blob-btn__blob"></span>
-                    <span class="blob-btn__blob"></span>
-                    <span class="blob-btn__blob"></span>
-                  </span>
+              Logout
+              <span class="blob-btn__inner">
+                <span class="blob-btn__blobs">
+                  <span class="blob-btn__blob"></span>
+                  <span class="blob-btn__blob"></span>
+                  <span class="blob-btn__blob"></span>
+                  <span class="blob-btn__blob"></span>
                 </span>
+              </span>
             </a>
-        </nav>
-      </div>
-    </header>
+          </nav>
+        </div>
+      </header>
 
       <main class="main">
         <div class="settings-container">
@@ -75,15 +123,19 @@
           </div>
 
           <!-- Custom Period Selector (shown only when Period tab is active) -->
-          <div class="custom-period-selector" id="customPeriodSelector" style="display: none;">
+          <div
+            class="custom-period-selector"
+            id="customPeriodSelector"
+            style="display: none"
+          >
             <div class="date-inputs-inline">
               <div class="date-input-group">
                 <label for="customStartDate">Start Date</label>
-                <input type="date" id="customStartDate" class="date-input">
+                <input type="date" id="customStartDate" class="date-input" />
               </div>
               <div class="date-input-group">
                 <label for="customEndDate">End Date</label>
-                <input type="date" id="customEndDate" class="date-input">
+                <input type="date" id="customEndDate" class="date-input" />
               </div>
               <button id="applyCustomPeriod" class="analyze-btn">Apply</button>
             </div>
@@ -120,20 +172,24 @@
             <div class="section-title">Subject Breakdown</div>
             <div class="date-range-container">
               <!-- Hidden date inputs for JavaScript functionality -->
-              <input type="date" id="startDate" style="display: none;">
-              <input type="date" id="endDate" style="display: none;">
-              
-              <div id="dateRangeResults" class="date-range-results" style="display: none;">
+              <input type="date" id="startDate" style="display: none" />
+              <input type="date" id="endDate" style="display: none" />
+
+              <div
+                id="dateRangeResults"
+                class="date-range-results"
+                style="display: none"
+              >
                 <div class="results-header">
                   <h3 id="resultsTitle">Study Time Breakdown</h3>
                   <p id="resultsSubtitle" class="results-subtitle"></p>
                 </div>
-                
+
                 <div class="subjects-grid" id="subjectsGrid">
                   <!-- Subject cards will be inserted here by JavaScript -->
                 </div>
-                
-                <div class="chart-container" style="margin-top: 20px;">
+
+                <div class="chart-container" style="margin-top: 20px">
                   <canvas id="subjectPieChart"></canvas>
                 </div>
               </div>
@@ -144,7 +200,9 @@
 
           <!-- Study Time Graph -->
           <div class="insights-section">
-            <div class="section-title" id="chartSectionTitle">Weekly Study Time</div>
+            <div class="section-title" id="chartSectionTitle">
+              Weekly Study Time
+            </div>
             <div class="chart-container">
               <canvas id="studyChart"></canvas>
             </div>
@@ -159,13 +217,13 @@
               <div class="heatmap-header">
                 <div class="heatmap-title">Daily Study Activity</div>
                 <div class="legend-container">
-                  <span style="font-weight: 600; margin-right: 8px;">Less</span>
-                  <div class="legend-box" style="background: #ebedf0;"></div>
-                  <div class="legend-box" style="background: #9dd6f5;"></div>
-                  <div class="legend-box" style="background: #4fa8d6;"></div>
-                  <div class="legend-box" style="background: #2875a6;"></div>
-                  <div class="legend-box" style="background: #184e6c;"></div>
-                  <span style="font-weight: 600; margin-left: 8px;">More</span>
+                  <span style="font-weight: 600; margin-right: 8px">Less</span>
+                  <div class="legend-box" style="background: #ebedf0"></div>
+                  <div class="legend-box" style="background: #9dd6f5"></div>
+                  <div class="legend-box" style="background: #4fa8d6"></div>
+                  <div class="legend-box" style="background: #2875a6"></div>
+                  <div class="legend-box" style="background: #184e6c"></div>
+                  <span style="font-weight: 600; margin-left: 8px">More</span>
                 </div>
               </div>
               <div id="heatmap"></div>
